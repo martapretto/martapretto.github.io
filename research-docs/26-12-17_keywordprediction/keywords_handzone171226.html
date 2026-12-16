@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="keywords_handzone171226_files/libs/clipboard/clipboard.min.js"></script>
+<script src="keywords_handzone171226_files/libs/quarto-html/tabby.min.js"></script>
+<script src="keywords_handzone171226_files/libs/quarto-html/popper.min.js"></script>
+<script src="keywords_handzone171226_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="keywords_handzone171226_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="keywords_handzone171226_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="keywords_handzone171226_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <title>Keyword prediction through embeddings</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="keywords_handzone171226_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="keywords_handzone171226_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+  <link rel="stylesheet" href="keywords_handzone171226_files/libs/revealjs/dist/theme/quarto-2740581606dc327e82f18f789b69d8a0.css">
+  <link rel="stylesheet" href="styles.css">
+  <link href="keywords_handzone171226_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="keywords_handzone171226_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="keywords_handzone171226_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="keywords_handzone171226_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <script src="keywords_handzone171226_files/libs/quarto-diagram/mermaid-postprocess-shim.js"></script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Keyword prediction through embeddings</h1>
+  <p class="subtitle"><br>Marta Pretto <br> <span style="display:block; margin-top: 0.9em;">Team members: <br> Ottavia Epifania, Ph.D.&nbsp;(supervisor) <br> Laura Sità (research collaborator)</span></p>
+
+<div class="quarto-title-authors">
+</div>
+
+</section>
+<section id="program-of-this-handzone" class="slide level2">
+<h2>Program of this HandZone</h2>
+<div class="ul_nobullet index">
+<ul>
+<li><p>Motivating example. <em>Part 1: the problem</em></p></li>
+<li><p>Keyword generation</p>
+<ul>
+<li>Keyword generation via LLMs</li>
+<li>Prompting–based approach for keyword generation</li>
+</ul></li>
+<li><p>Keyword extraction</p>
+<ul>
+<li>Keyword extraction via neural network tools</li>
+<li>Other keyword extraction tools</li>
+</ul></li>
+<li><p>Motivating example. <em>Part 2: what we did</em></p></li>
+<li><p><em>Illustration</em> of KeyBERT and the embeddings</p></li>
+</ul>
+</div>
+</section>
+<section id="section" class="slide level2" data-background-image="images/psicostat_cover.jpg" data-background-size="60%">
+<h2></h2>
+<div style="font-size: 1.6em;">
+<p>But before starting…<br>
+where is art?</p>
+</div>
+</section>
+<section id="section-1" class="slide level2" data-background-image="images/illu_copertina.jpg" data-background-size="contain" data-background-position="left">
+<h2></h2>
+<div class="column" style="width:45%;">
+
+</div><div class="column" style="width:55%;">
+<div style="font-size: 1.6em; font-weight: bold;">
+<p>Incontri disincontri</p>
+</div>
+<p><strong>Jimmy Liao</strong></p>
+<div style="font-size: 0.8em;">
+<p>Età: Per tutte le età<br>
+Traduzione: Silvia Torchio</p>
+<p>Lei vive in un vecchio edificio in periferia. Ogni volta che esce di casa, gira a sinistra.<br>
+Lui vive in un vecchio edificio in periferia. Ogni volta che esce di casa, gira a destra.</p>
+<p>Non si incontrano mai.</p>
+<p>Un giorno le loro strade s’incrociano. Ma il destino è già pronto a scombinare le carte…</p>
+</div>
+</div></section>
+<section id="motivating-example" class="slide level2 h2_nomargin">
+<h2>Motivating example</h2>
+<h3 id="part-1-the-problem"><em>Part 1: the problem</em></h3>
+<p>We want to conduct a scoping review on the effect of cognitive fatigue on test performance.<br>
+As a first step, we formulate a query for bibliographic databases. In order to do that, we want to obtain keywords that are actually representative of our study question. Our pipeline should be reproducible.</p>
+<p>We consider three alternatives:</p>
+<ul>
+<li>using author-assigned keywords of a list of seed papers</li>
+<li>using LLMs to generate new keywords</li>
+<li>extracting additional keywords from abstracts</li>
+</ul>
+</section>
+<section id="section-2" class="slide level2" data-background-image="images/illu_separati.jpg" data-background-size="contain">
+<h2></h2>
+
+<aside><div>
+<div class="right-align">
+<div class="text-box">
+<p><span class="citation" data-cites="liao2019">Liao (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span></p>
+</div>
+</div>
+</div></aside></section>
+<section id="section-3" class="slide level2">
+<h2></h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg id="mermaid-figure-1" width="960" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" class="flowchart" style="; display: block; margin: auto auto auto auto" viewbox="0 0 420.96875 174" role="graphics-document document" aria-roledescription="flowchart-v2" height="480">
+<style>#mermaid-figure-1{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#mermaid-figure-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#mermaid-figure-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#mermaid-figure-1 .error-icon{fill:#552222;}#mermaid-figure-1 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-1 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-1 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-1 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-1 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-1 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-1 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-1 .marker.cross{stroke:#333333;}#mermaid-figure-1 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-1 p{margin:0;}#mermaid-figure-1 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-1 .cluster-label text{fill:#333;}#mermaid-figure-1 .cluster-label span{color:#333;}#mermaid-figure-1 .cluster-label span p{background-color:transparent;}#mermaid-figure-1 .label text,#mermaid-figure-1 span{fill:#333;color:#333;}#mermaid-figure-1 .node rect,#mermaid-figure-1 .node circle,#mermaid-figure-1 .node ellipse,#mermaid-figure-1 .node polygon,#mermaid-figure-1 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-1 .rough-node .label text,#mermaid-figure-1 .node .label text,#mermaid-figure-1 .image-shape .label,#mermaid-figure-1 .icon-shape .label{text-anchor:middle;}#mermaid-figure-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-1 .rough-node .label,#mermaid-figure-1 .node .label,#mermaid-figure-1 .image-shape .label,#mermaid-figure-1 .icon-shape .label{text-align:center;}#mermaid-figure-1 .node.clickable{cursor:pointer;}#mermaid-figure-1 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#mermaid-figure-1 .arrowheadPath{fill:#333333;}#mermaid-figure-1 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-1 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-1 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-1 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-1 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-1 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-1 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-1 .cluster text{fill:#333;}#mermaid-figure-1 .cluster span{color:#333;}#mermaid-figure-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-1 rect.text{fill:none;stroke-width:0;}#mermaid-figure-1 .icon-shape,#mermaid-figure-1 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-1 .icon-shape p,#mermaid-figure-1 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#mermaid-figure-1 .icon-shape rect,#mermaid-figure-1 .image-shape rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mermaid-figure-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mermaid-figure-1 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker id="mermaid-1797432174552_flowchart-v2-pointEnd" class="marker flowchart-v2" viewbox="0 0 10 10" refx="5" refy="5" markerunits="userSpaceOnUse" markerwidth="8" markerheight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1797432174552_flowchart-v2-pointStart" class="marker flowchart-v2" viewbox="0 0 10 10" refx="4.5" refy="5" markerunits="userSpaceOnUse" markerwidth="8" markerheight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1797432174552_flowchart-v2-circleEnd" class="marker flowchart-v2" viewbox="0 0 10 10" refx="11" refy="5" markerunits="userSpaceOnUse" markerwidth="11" markerheight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1797432174552_flowchart-v2-circleStart" class="marker flowchart-v2" viewbox="0 0 10 10" refx="-1" refy="5" markerunits="userSpaceOnUse" markerwidth="11" markerheight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1797432174552_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewbox="0 0 11 11" refx="12" refy="5.2" markerunits="userSpaceOnUse" markerwidth="11" markerheight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1797432174552_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewbox="0 0 11 11" refx="-1" refy="5.2" markerunits="userSpaceOnUse" markerwidth="11" markerheight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M158.577,58.788L148.027,63.49C137.476,68.192,116.375,77.596,105.894,85.881C95.414,94.167,95.554,101.334,95.625,104.917L95.695,108.501" id="L_A_B_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MTU4LjU3NzIwMzA2MjI5MSwieSI6NTguNzg3NzM1MTc1MzEzNjE0fSx7IngiOjk1LjI3MzQzNzUsInkiOjg3fSx7IngiOjk1Ljc3MzQzNzUsInkiOjExMi41fV0=" marker-end="url(#mermaid-1797432174552_flowchart-v2-pointEnd)"></path><path d="M260.454,58.788L270.838,63.49C281.222,68.192,301.99,77.596,312.444,85.881C322.898,94.167,323.039,101.334,323.109,104.917L323.179,108.501" id="L_A_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_A_C_0" data-points="W3sieCI6MjYwLjQ1NDA0NjkzNzcwNzgsInkiOjU4Ljc4NzczNTE3NTMxMzA5NX0seyJ4IjozMjIuNzU3ODEyNSwieSI6ODd9LHsieCI6MzIzLjI1NzgxMjUsInkiOjExMi41fV0=" marker-end="url(#mermaid-1797432174552_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_A_B_0" transform="translate(0, 0)"><foreignobject width="0" height="0">
+<div class="labelBkg" data-xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g class="label" data-id="L_A_C_0" transform="translate(0, 0)"><foreignobject width="0" height="0">
+<div class="labelBkg" data-xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g class="node default" id="flowchart-A-0" transform="translate(209.015625, 35)"><g class="basic label-container outer-path"><path d="M-46.109375 -27 C-17.562561338140895 -27, 10.98425232371821 -27, 46.109375 -27 C46.109375 -27, 46.109375 -27, 46.109375 -27 C46.21026018996107 -26.995827357678067, 46.31114537992214 -26.99165471535613, 46.52227172736166 -26.982922465033347 C46.655491846157204 -26.966316594543187, 46.788711964952746 -26.949710724053023, 46.93234795140367 -26.931806517013612 C47.02410910874795 -26.912566225611073, 47.11587026609223 -26.89332593420853, 47.336802435703994 -26.847001329696653 C47.46062161355348 -26.810138763311784, 47.58444079140296 -26.773276196926915, 47.73287234602342 -26.729086208503173 C47.82154843058939 -26.694484692933127, 47.91022451515536 -26.65988317736308, 48.117852123264846 -26.578866633275286 C48.21605978349484 -26.530855833700183, 48.31426744372484 -26.48284503412508, 48.489111965185366 -26.397368756032446 C48.571242712593346 -26.34842945314601, 48.653373460001326 -26.299490150259572, 48.844115790612136 -26.185832391312644 C48.924477818953115 -26.12845500591325, 49.004839847294086 -26.071077620513858, 49.18043856344834 -25.94570254698197 C49.26729429892381 -25.872139491506214, 49.354150034399275 -25.79857643603046, 49.495782858128706 -25.678619553365657 C49.57692495788221 -25.597477453612147, 49.658067057635726 -25.516335353858636, 49.78799455336566 -25.386407858128706 C49.870884315347645 -25.288540101089918, 49.95377407732963 -25.190672344051126, 50.05507754698197 -25.07106356344834 C50.1157654834231 -24.986064819879086, 50.176453419864224 -24.901066076309835, 50.295207391312644 -24.734740790612136 C50.35985635667047 -24.626245827855687, 50.42450532202829 -24.517750865099238, 50.50674375603245 -24.37973696518537 C50.55797739411846 -24.27493688341154, 50.60921103220447 -24.17013680163771, 50.68824163327529 -24.008477123264846 C50.74237272557596 -23.869751022993732, 50.79650381787663 -23.731024922722618, 50.838461208503176 -23.623497346023417 C50.87748906944921 -23.49240507195034, 50.91651693039525 -23.361312797877265, 50.95637632969665 -23.227427435703994 C50.97359351247642 -23.145314925813906, 50.99081069525619 -23.06320241592382, 51.04118151701361 -22.82297295140367 C51.05334351207473 -22.725403695531597, 51.065505507135846 -22.627834439659527, 51.09229746503335 -22.412896727361662 C51.09769483163563 -22.28240043437757, 51.10309219823792 -22.15190414139348, 51.109375 -22 C51.109375 -22, 51.109375 -22, 51.109375 -22 C51.109375 -10.782174142612858, 51.109375 0.4356517147742842, 51.109375 22 C51.109375 22, 51.109375 22, 51.109375 22 C51.105645386147316 22.09017374914492, 51.10191577229463 22.180347498289837, 51.09229746503335 22.412896727361662 C51.07193523837757 22.576252105547468, 51.051573011721786 22.739607483733273, 51.04118151701361 22.82297295140367 C51.017251097977734 22.937102353111978, 50.99332067894186 23.051231754820286, 50.95637632969665 23.227427435703994 C50.91342593486007 23.371695268861675, 50.87047554002349 23.515963102019356, 50.838461208503176 23.623497346023417 C50.800291669567606 23.721317490798377, 50.76212213063203 23.819137635573334, 50.68824163327529 24.008477123264846 C50.62057488858384 24.146891661875735, 50.55290814389239 24.285306200486627, 50.50674375603245 24.379736965185366 C50.43516436291369 24.49986268641796, 50.36358496979492 24.619988407650553, 50.295207391312644 24.734740790612133 C50.234988290597535 24.81908288889092, 50.174769189882426 24.90342498716971, 50.05507754698197 25.07106356344834 C49.96326005062585 25.179472276544214, 49.871442554269734 25.287880989640083, 49.78799455336566 25.386407858128706 C49.70500929356388 25.469393117930483, 49.6220240337621 25.55237837773226, 49.495782858128706 25.678619553365657 C49.38506581957715 25.772392101654997, 49.27434878102559 25.86616464994434, 49.18043856344834 25.94570254698197 C49.06765646711379 26.026227416016905, 48.95487437077925 26.10675228505184, 48.844115790612136 26.185832391312644 C48.744700626387356 26.245070971102177, 48.64528546216257 26.304309550891706, 48.489111965185366 26.397368756032446 C48.41412175668936 26.43402923508026, 48.33913154819336 26.470689714128078, 48.117852123264846 26.578866633275286 C48.011511992602856 26.620360681020305, 47.90517186194086 26.661854728765324, 47.73287234602342 26.729086208503173 C47.59402604382676 26.770422543640528, 47.45517974163009 26.811758878777884, 47.336802435703994 26.847001329696653 C47.243345200967916 26.866597251130504, 47.14988796623183 26.886193172564358, 46.93234795140367 26.931806517013612 C46.81103426879065 26.946928251781376, 46.689720586177636 26.96204998654914, 46.52227172736166 26.982922465033347 C46.39472809102467 26.988197708853363, 46.26718445468768 26.99347295267338, 46.109375 27 C46.109375 27, 46.109375 27, 46.109375 27 C24.049202456266613 27, 1.9890299125332263 27, -46.109375 27 C-46.109375 27, -46.109375 27, -46.109375 27 C-46.219693784910866 26.995437181304798, -46.330012569821726 26.990874362609595, -46.52227172736166 26.982922465033347 C-46.63994887512648 26.968254023861686, -46.757626022891294 26.953585582690025, -46.93234795140367 26.931806517013612 C-47.05661691044955 26.90575005637676, -47.180885869495434 26.87969359573991, -47.336802435703994 26.847001329696653 C-47.43721905868156 26.817106005765858, -47.537635681659125 26.787210681835067, -47.73287234602342 26.729086208503173 C-47.856348732489515 26.68090557299416, -47.9798251189556 26.632724937485143, -48.117852123264846 26.578866633275286 C-48.19642877815149 26.54045284742386, -48.27500543303814 26.502039061572432, -48.489111965185366 26.397368756032446 C-48.60162644798814 26.330324676600863, -48.71414093079092 26.26328059716928, -48.844115790612136 26.185832391312644 C-48.92623486209251 26.127200501224234, -49.008353933572884 26.068568611135824, -49.18043856344834 25.94570254698197 C-49.27603210892985 25.864738943935098, -49.371625654411346 25.783775340888226, -49.495782858128706 25.67861955336566 C-49.60033698772842 25.574065423765948, -49.70489111732813 25.469511294166235, -49.78799455336566 25.386407858128706 C-49.87971363212603 25.278115346468553, -49.971432710886404 25.169822834808404, -50.05507754698197 25.07106356344834 C-50.14257349689953 24.9485178608505, -50.23006944681709 24.825972158252664, -50.295207391312644 24.734740790612133 C-50.36241074598721 24.621959009462657, -50.42961410066179 24.50917722831318, -50.50674375603244 24.37973696518537 C-50.578345477770235 24.233273302373263, -50.64994719950802 24.086809639561153, -50.68824163327528 24.00847712326485 C-50.72081187606377 23.925006744691427, -50.75338211885226 23.841536366118003, -50.838461208503176 23.623497346023417 C-50.87138413220709 23.512911194672505, -50.904307055911005 23.402325043321593, -50.95637632969665 23.227427435703994 C-50.979167792933765 23.118729963277413, -51.00195925617088 23.01003249085083, -51.04118151701361 22.82297295140367 C-51.058785684868646 22.681744020687066, -51.07638985272367 22.540515089970462, -51.09229746503335 22.412896727361662 C-51.09892593518391 22.252635094876293, -51.10555440533447 22.092373462390924, -51.109375 22 C-51.109375 22, -51.109375 22, -51.109375 22 C-51.109375 10.972490182462124, -51.109375 -0.055019635075751694, -51.109375 -22 C-51.109375 -22, -51.109375 -22, -51.109375 -22 C-51.10395927094371 -22.130940256189568, -51.098543541887416 -22.261880512379133, -51.09229746503335 -22.41289672736166 C-51.07607804177469 -22.54301658434796, -51.059858618516046 -22.67313644133426, -51.04118151701361 -22.82297295140367 C-51.010624118057734 -22.96870786959997, -50.980066719101856 -23.114442787796268, -50.95637632969665 -23.227427435703994 C-50.93110941800154 -23.312297496030798, -50.90584250630643 -23.397167556357598, -50.838461208503176 -23.623497346023417 C-50.79149628732836 -23.74385812366916, -50.744531366153545 -23.864218901314906, -50.68824163327529 -24.008477123264846 C-50.62263814959765 -24.142671194014273, -50.55703466592001 -24.276865264763703, -50.50674375603245 -24.379736965185366 C-50.45300428028136 -24.469923442074744, -50.39926480453027 -24.56010991896412, -50.295207391312644 -24.734740790612133 C-50.208489400109606 -24.856196894235925, -50.12177140890657 -24.977652997859717, -50.05507754698197 -25.07106356344834 C-49.985996443155855 -25.152627468610653, -49.91691533932974 -25.234191373772966, -49.78799455336566 -25.386407858128706 C-49.722114311622676 -25.452288099871684, -49.6562340698797 -25.51816834161466, -49.495782858128706 -25.678619553365657 C-49.37969446931086 -25.776941403269394, -49.26360608049303 -25.875263253173134, -49.18043856344834 -25.945702546981966 C-49.089353514997306 -26.010736021584208, -48.99826846654627 -26.075769496186453, -48.844115790612136 -26.185832391312644 C-48.75326289608045 -26.23996896578589, -48.662410001548764 -26.294105540259142, -48.489111965185366 -26.397368756032446 C-48.38501163674212 -26.44826030556011, -48.28091130829887 -26.499151855087778, -48.117852123264846 -26.578866633275286 C-48.02673165437251 -26.614421950569234, -47.93561118548017 -26.649977267863186, -47.73287234602342 -26.729086208503173 C-47.596184688149904 -26.769779887381254, -47.45949703027639 -26.810473566259333, -47.336802435703994 -26.847001329696653 C-47.24876073405803 -26.865461733251593, -47.160719032412075 -26.883922136806536, -46.93234795140367 -26.931806517013612 C-46.80423316840859 -26.947776008059904, -46.67611838541351 -26.963745499106196, -46.52227172736166 -26.982922465033347 C-46.42309327555743 -26.98702451614295, -46.32391482375319 -26.991126567252554, -46.109375 -27 C-46.109375 -27, -46.109375 -27, -46.109375 -27" stroke="none" stroke-width="0" fill="#ECECFF" style=""></path><path d="M-46.109375 -27 C-14.959952593032039 -27, 16.189469813935922 -27, 46.109375 -27 M-46.109375 -27 C-24.757942623719202 -27, -3.406510247438405 -27, 46.109375 -27 M46.109375 -27 C46.109375 -27, 46.109375 -27, 46.109375 -27 M46.109375 -27 C46.109375 -27, 46.109375 -27, 46.109375 -27 M46.109375 -27 C46.224429825804506 -26.995241297204476, 46.33948465160901 -26.990482594408952, 46.52227172736166 -26.982922465033347 M46.109375 -27 C46.26120571310739 -26.993720235254294, 46.413036426214774 -26.987440470508588, 46.52227172736166 -26.982922465033347 M46.52227172736166 -26.982922465033347 C46.620512657137546 -26.970676745907433, 46.71875358691343 -26.958431026781515, 46.93234795140367 -26.931806517013612 M46.52227172736166 -26.982922465033347 C46.678888529030694 -26.963400201064413, 46.83550533069973 -26.94387793709548, 46.93234795140367 -26.931806517013612 M46.93234795140367 -26.931806517013612 C47.09130190633791 -26.898477377527648, 47.25025586127215 -26.86514823804168, 47.336802435703994 -26.847001329696653 M46.93234795140367 -26.931806517013612 C47.07960036970458 -26.900930931745997, 47.22685278800548 -26.870055346478384, 47.336802435703994 -26.847001329696653 M47.336802435703994 -26.847001329696653 C47.43955677978365 -26.81641003603959, 47.5423111238633 -26.785818742382524, 47.73287234602342 -26.729086208503173 M47.336802435703994 -26.847001329696653 C47.4910176759351 -26.80108946346307, 47.6452329161662 -26.75517759722949, 47.73287234602342 -26.729086208503173 M47.73287234602342 -26.729086208503173 C47.881990502318025 -26.670900123359033, 48.03110865861263 -26.612714038214897, 48.117852123264846 -26.578866633275286 M47.73287234602342 -26.729086208503173 C47.81618124915759 -26.696578973626604, 47.899490152291754 -26.664071738750035, 48.117852123264846 -26.578866633275286 M48.117852123264846 -26.578866633275286 C48.255068019300346 -26.51178586923254, 48.39228391533584 -26.444705105189797, 48.489111965185366 -26.397368756032446 M48.117852123264846 -26.578866633275286 C48.24247165680789 -26.517943855621628, 48.36709119035093 -26.457021077967973, 48.489111965185366 -26.397368756032446 M48.489111965185366 -26.397368756032446 C48.59036694104889 -26.337033886462482, 48.691621916912425 -26.27669901689252, 48.844115790612136 -26.185832391312644 M48.489111965185366 -26.397368756032446 C48.56111807604899 -26.354462427033337, 48.633124186912625 -26.31155609803423, 48.844115790612136 -26.185832391312644 M48.844115790612136 -26.185832391312644 C48.922021740354566 -26.130208612326992, 48.99992769009699 -26.074584833341344, 49.18043856344834 -25.94570254698197 M48.844115790612136 -26.185832391312644 C48.94414845402081 -26.114410442421875, 49.044181117429495 -26.04298849353111, 49.18043856344834 -25.94570254698197 M49.18043856344834 -25.94570254698197 C49.244088044038484 -25.8917941868026, 49.30773752462862 -25.83788582662323, 49.495782858128706 -25.678619553365657 M49.18043856344834 -25.94570254698197 C49.29662461091324 -25.847297984423363, 49.41281065837815 -25.748893421864757, 49.495782858128706 -25.678619553365657 M49.495782858128706 -25.678619553365657 C49.60030481185602 -25.574097599638343, 49.704826765583334 -25.469575645911025, 49.78799455336566 -25.386407858128706 M49.495782858128706 -25.678619553365657 C49.61240651643026 -25.5619958950641, 49.72903017473182 -25.445372236762548, 49.78799455336566 -25.386407858128706 M49.78799455336566 -25.386407858128706 C49.88137183873277 -25.276157505627566, 49.97474912409987 -25.165907153126426, 50.05507754698197 -25.07106356344834 M49.78799455336566 -25.386407858128706 C49.86441084614425 -25.29618331173556, 49.94082713892285 -25.20595876534242, 50.05507754698197 -25.07106356344834 M50.05507754698197 -25.07106356344834 C50.11218379450248 -24.99108128733475, 50.16929004202299 -24.911099011221165, 50.295207391312644 -24.734740790612136 M50.05507754698197 -25.07106356344834 C50.12265369116939 -24.976417284665118, 50.19022983535682 -24.881771005881895, 50.295207391312644 -24.734740790612136 M50.295207391312644 -24.734740790612136 C50.3764589931322 -24.5983830087896, 50.45771059495176 -24.462025226967064, 50.50674375603245 -24.37973696518537 M50.295207391312644 -24.734740790612136 C50.364266388139995 -24.61884484011532, 50.43332538496734 -24.502948889618498, 50.50674375603245 -24.37973696518537 M50.50674375603245 -24.37973696518537 C50.56055566011709 -24.269662956015686, 50.61436756420173 -24.159588946846007, 50.68824163327529 -24.008477123264846 M50.50674375603245 -24.37973696518537 C50.54610654756375 -24.29921908815307, 50.585469339095056 -24.21870121112077, 50.68824163327529 -24.008477123264846 M50.68824163327529 -24.008477123264846 C50.73249194002352 -23.895073306159414, 50.776742246771754 -23.781669489053982, 50.838461208503176 -23.623497346023417 M50.68824163327529 -24.008477123264846 C50.73520714780907 -23.888114824970394, 50.78217266234286 -23.767752526675938, 50.838461208503176 -23.623497346023417 M50.838461208503176 -23.623497346023417 C50.86909450506644 -23.520601916668824, 50.89972780162971 -23.417706487314234, 50.95637632969665 -23.227427435703994 M50.838461208503176 -23.623497346023417 C50.867991031145884 -23.524308420231158, 50.897520853788585 -23.4251194944389, 50.95637632969665 -23.227427435703994 M50.95637632969665 -23.227427435703994 C50.98255125965106 -23.102593470574732, 51.00872618960546 -22.977759505445473, 51.04118151701361 -22.82297295140367 M50.95637632969665 -23.227427435703994 C50.975643729923 -23.13553699045056, 50.994911130149355 -23.043646545197124, 51.04118151701361 -22.82297295140367 M51.04118151701361 -22.82297295140367 C51.05988933220813 -22.67289004162213, 51.07859714740265 -22.522807131840583, 51.09229746503335 -22.412896727361662 M51.04118151701361 -22.82297295140367 C51.05527225357101 -22.70993042230498, 51.069362990128404 -22.59688789320629, 51.09229746503335 -22.412896727361662 M51.09229746503335 -22.412896727361662 C51.09772659793266 -22.281632396126792, 51.10315573083197 -22.15036806489192, 51.109375 -22 M51.09229746503335 -22.412896727361662 C51.09896838506362 -22.251608751411442, 51.10563930509389 -22.090320775461226, 51.109375 -22 M51.109375 -22 C51.109375 -22, 51.109375 -22, 51.109375 -22 M51.109375 -22 C51.109375 -22, 51.109375 -22, 51.109375 -22 M51.109375 -22 C51.109375 -6.697649915141712, 51.109375 8.604700169716576, 51.109375 22 M51.109375 -22 C51.109375 -9.843939992614047, 51.109375 2.3121200147719065, 51.109375 22 M51.109375 22 C51.109375 22, 51.109375 22, 51.109375 22 M51.109375 22 C51.109375 22, 51.109375 22, 51.109375 22 M51.109375 22 C51.10542112235667 22.095595947688576, 51.10146724471333 22.191191895377152, 51.09229746503335 22.412896727361662 M51.109375 22 C51.103295146473215 22.146997305463003, 51.09721529294643 22.293994610926003, 51.09229746503335 22.412896727361662 M51.09229746503335 22.412896727361662 C51.075183128447 22.550196000801773, 51.058068791860656 22.68749527424188, 51.04118151701361 22.82297295140367 M51.09229746503335 22.412896727361662 C51.080193641435905 22.50999930433812, 51.068089817838455 22.607101881314573, 51.04118151701361 22.82297295140367 M51.04118151701361 22.82297295140367 C51.01059474599944 22.968847951369312, 50.98000797498528 23.114722951334954, 50.95637632969665 23.227427435703994 M51.04118151701361 22.82297295140367 C51.01771718298033 22.934879491806818, 50.99425284894705 23.046786032209962, 50.95637632969665 23.227427435703994 M50.95637632969665 23.227427435703994 C50.92766313395131 23.323873360100595, 50.898949938205966 23.420319284497193, 50.838461208503176 23.623497346023417 M50.95637632969665 23.227427435703994 C50.918055021420884 23.35614644119272, 50.879733713145114 23.484865446681443, 50.838461208503176 23.623497346023417 M50.838461208503176 23.623497346023417 C50.783838131387895 23.763484295315344, 50.72921505427262 23.90347124460727, 50.68824163327529 24.008477123264846 M50.838461208503176 23.623497346023417 C50.77952020121421 23.77455020196492, 50.720579193925246 23.925603057906425, 50.68824163327529 24.008477123264846 M50.68824163327529 24.008477123264846 C50.6217940526545 24.14439782190898, 50.55534647203372 24.280318520553113, 50.50674375603245 24.379736965185366 M50.68824163327529 24.008477123264846 C50.63175932264742 24.124013536326864, 50.575277012019555 24.239549949388877, 50.50674375603245 24.379736965185366 M50.50674375603245 24.379736965185366 C50.4447256570029 24.483816764563358, 50.38270755797335 24.58789656394135, 50.295207391312644 24.734740790612133 M50.50674375603245 24.379736965185366 C50.443008776933446 24.486698061087765, 50.37927379783445 24.593659156990167, 50.295207391312644 24.734740790612133 M50.295207391312644 24.734740790612133 C50.244410315673775 24.805886521699637, 50.19361324003491 24.877032252787142, 50.05507754698197 25.07106356344834 M50.295207391312644 24.734740790612133 C50.23064890501852 24.825160576545322, 50.16609041872439 24.915580362478508, 50.05507754698197 25.07106356344834 M50.05507754698197 25.07106356344834 C49.96477574344995 25.177682701408425, 49.87447393991793 25.28430183936851, 49.78799455336566 25.386407858128706 M50.05507754698197 25.07106356344834 C49.961282651769295 25.181806986962425, 49.86748775655661 25.292550410476508, 49.78799455336566 25.386407858128706 M49.78799455336566 25.386407858128706 C49.72794784657671 25.446454564917655, 49.66790113978776 25.5065012717066, 49.495782858128706 25.678619553365657 M49.78799455336566 25.386407858128706 C49.728794758500115 25.44560765299425, 49.669594963634566 25.504807447859797, 49.495782858128706 25.678619553365657 M49.495782858128706 25.678619553365657 C49.391107073666646 25.76727542044453, 49.28643128920458 25.855931287523404, 49.18043856344834 25.94570254698197 M49.495782858128706 25.678619553365657 C49.401796646497296 25.75822181408395, 49.30781043486589 25.837824074802242, 49.18043856344834 25.94570254698197 M49.18043856344834 25.94570254698197 C49.08148213032872 26.016356082215832, 48.982525697209105 26.08700961744969, 48.844115790612136 26.185832391312644 M49.18043856344834 25.94570254698197 C49.07104955809732 26.023804795619235, 48.9616605527463 26.1019070442565, 48.844115790612136 26.185832391312644 M48.844115790612136 26.185832391312644 C48.737579618355085 26.24931417087749, 48.63104344609804 26.312795950442332, 48.489111965185366 26.397368756032446 M48.844115790612136 26.185832391312644 C48.757864803775675 26.237226823997833, 48.671613816939214 26.28862125668302, 48.489111965185366 26.397368756032446 M48.489111965185366 26.397368756032446 C48.346452596110396 26.467110671888385, 48.20379322703543 26.53685258774432, 48.117852123264846 26.578866633275286 M48.489111965185366 26.397368756032446 C48.40831958328933 26.436865744814398, 48.32752720139328 26.476362733596353, 48.117852123264846 26.578866633275286 M48.117852123264846 26.578866633275286 C48.02161085511653 26.61642009263938, 47.92536958696821 26.65397355200347, 47.73287234602342 26.729086208503173 M48.117852123264846 26.578866633275286 C48.03661539610152 26.610565302578962, 47.95537866893819 26.642263971882638, 47.73287234602342 26.729086208503173 M47.73287234602342 26.729086208503173 C47.63721220125899 26.757565467516276, 47.54155205649455 26.786044726529383, 47.336802435703994 26.847001329696653 M47.73287234602342 26.729086208503173 C47.648979607852965 26.7540621587859, 47.5650868696825 26.77903810906863, 47.336802435703994 26.847001329696653 M47.336802435703994 26.847001329696653 C47.20969548949904 26.87365285366441, 47.08258854329409 26.90030437763217, 46.93234795140367 26.931806517013612 M47.336802435703994 26.847001329696653 C47.191813150373356 26.877402385881474, 47.04682386504272 26.907803442066296, 46.93234795140367 26.931806517013612 M46.93234795140367 26.931806517013612 C46.82306835808411 26.9454282041153, 46.71378876476454 26.95904989121698, 46.52227172736166 26.982922465033347 M46.93234795140367 26.931806517013612 C46.83150243541262 26.944376897472672, 46.730656919421556 26.95694727793173, 46.52227172736166 26.982922465033347 M46.52227172736166 26.982922465033347 C46.42430169767007 26.986974535434662, 46.32633166797847 26.991026605835977, 46.109375 27 M46.52227172736166 26.982922465033347 C46.36901928900988 26.98926103277013, 46.2157668506581 26.99559960050691, 46.109375 27 M46.109375 27 C46.109375 27, 46.109375 27, 46.109375 27 M46.109375 27 C46.109375 27, 46.109375 27, 46.109375 27 M46.109375 27 C20.98855365154509 27, -4.132267696909821 27, -46.109375 27 M46.109375 27 C9.61265267261117 27, -26.88406965477766 27, -46.109375 27 M-46.109375 27 C-46.109375 27, -46.109375 27, -46.109375 27 M-46.109375 27 C-46.109375 27, -46.109375 27, -46.109375 27 M-46.109375 27 C-46.20593332772869 26.99600631802377, -46.30249165545738 26.99201263604754, -46.52227172736166 26.982922465033347 M-46.109375 27 C-46.21943198105761 26.995448009592266, -46.32948896211522 26.99089601918453, -46.52227172736166 26.982922465033347 M-46.52227172736166 26.982922465033347 C-46.61184356231022 26.971757347450733, -46.70141539725878 26.960592229868123, -46.93234795140367 26.931806517013612 M-46.52227172736166 26.982922465033347 C-46.67200392544154 26.964258366006852, -46.82173612352141 26.945594266980354, -46.93234795140367 26.931806517013612 M-46.93234795140367 26.931806517013612 C-47.05830940206115 26.905395178204493, -47.18427085271863 26.878983839395374, -47.336802435703994 26.847001329696653 M-46.93234795140367 26.931806517013612 C-47.05686468285684 26.905698103966223, -47.18138141431001 26.879589690918834, -47.336802435703994 26.847001329696653 M-47.336802435703994 26.847001329696653 C-47.47241103449947 26.806628900624847, -47.60801963329495 26.766256471553046, -47.73287234602342 26.729086208503173 M-47.336802435703994 26.847001329696653 C-47.43051497349087 26.819101898402877, -47.52422751127774 26.791202467109105, -47.73287234602342 26.729086208503173 M-47.73287234602342 26.729086208503173 C-47.81411283516932 26.697386071269342, -47.89535332431521 26.665685934035515, -48.117852123264846 26.578866633275286 M-47.73287234602342 26.729086208503173 C-47.88466620103949 26.66985606247808, -48.03646005605556 26.61062591645299, -48.117852123264846 26.578866633275286 M-48.117852123264846 26.578866633275286 C-48.22158740954454 26.528153541987127, -48.325322695824234 26.477440450698968, -48.489111965185366 26.397368756032446 M-48.117852123264846 26.578866633275286 C-48.19707702147043 26.540135940575777, -48.276301919676 26.501405247876264, -48.489111965185366 26.397368756032446 M-48.489111965185366 26.397368756032446 C-48.60036365437479 26.33107713826811, -48.71161534356421 26.26478552050378, -48.844115790612136 26.185832391312644 M-48.489111965185366 26.397368756032446 C-48.59590322290177 26.33373497852589, -48.70269448061817 26.270101201019337, -48.844115790612136 26.185832391312644 M-48.844115790612136 26.185832391312644 C-48.925569788334116 26.12767535476069, -49.007023786056095 26.069518318208736, -49.18043856344834 25.94570254698197 M-48.844115790612136 26.185832391312644 C-48.93988526511623 26.117454300794524, -49.03565473962033 26.049076210276407, -49.18043856344834 25.94570254698197 M-49.18043856344834 25.94570254698197 C-49.25079840886646 25.886110797704564, -49.32115825428458 25.826519048427162, -49.495782858128706 25.67861955336566 M-49.18043856344834 25.94570254698197 C-49.27824082091865 25.862868260304673, -49.37604307838896 25.780033973627376, -49.495782858128706 25.67861955336566 M-49.495782858128706 25.67861955336566 C-49.60697666120028 25.567425750294085, -49.71817046427185 25.456231947222513, -49.78799455336566 25.386407858128706 M-49.495782858128706 25.67861955336566 C-49.5631865995365 25.611215811957866, -49.630590340944295 25.54381207055007, -49.78799455336566 25.386407858128706 M-49.78799455336566 25.386407858128706 C-49.88217622296781 25.275207770955898, -49.97635789256995 25.16400768378309, -50.05507754698197 25.07106356344834 M-49.78799455336566 25.386407858128706 C-49.84374834388802 25.32057948204989, -49.899502134410376 25.254751105971078, -50.05507754698197 25.07106356344834 M-50.05507754698197 25.07106356344834 C-50.112324784629415 24.99088381837555, -50.16957202227686 24.910704073302757, -50.295207391312644 24.734740790612133 M-50.05507754698197 25.07106356344834 C-50.13618493182478 24.957465602962166, -50.21729231666759 24.843867642475992, -50.295207391312644 24.734740790612133 M-50.295207391312644 24.734740790612133 C-50.358468201919784 24.628575452114045, -50.42172901252692 24.52241011361596, -50.50674375603244 24.37973696518537 M-50.295207391312644 24.734740790612133 C-50.35001382404915 24.64276372886567, -50.40482025678566 24.550786667119205, -50.50674375603244 24.37973696518537 M-50.50674375603244 24.37973696518537 C-50.56591820379952 24.25869369758646, -50.6250926515666 24.137650429987545, -50.68824163327528 24.00847712326485 M-50.50674375603244 24.37973696518537 C-50.56056784206669 24.26963803743949, -50.61439192810093 24.159539109693608, -50.68824163327528 24.00847712326485 M-50.68824163327528 24.00847712326485 C-50.72799313615802 23.906602752354196, -50.76774463904075 23.804728381443546, -50.838461208503176 23.623497346023417 M-50.68824163327528 24.00847712326485 C-50.73675879203601 23.884138301618236, -50.78527595079673 23.759799479971623, -50.838461208503176 23.623497346023417 M-50.838461208503176 23.623497346023417 C-50.87419954146962 23.5034544016604, -50.909937874436075 23.383411457297385, -50.95637632969665 23.227427435703994 M-50.838461208503176 23.623497346023417 C-50.88244988540701 23.47574198487864, -50.92643856231085 23.32798662373386, -50.95637632969665 23.227427435703994 M-50.95637632969665 23.227427435703994 C-50.98937281682467 23.070059972612306, -51.02236930395269 22.912692509520618, -51.04118151701361 22.82297295140367 M-50.95637632969665 23.227427435703994 C-50.98875369971932 23.073012677482026, -51.021131069741976 22.91859791926006, -51.04118151701361 22.82297295140367 M-51.04118151701361 22.82297295140367 C-51.05257512778901 22.73156803638228, -51.06396873856442 22.64016312136089, -51.09229746503335 22.412896727361662 M-51.04118151701361 22.82297295140367 C-51.06123580276345 22.662088020286365, -51.08129008851328 22.501203089169056, -51.09229746503335 22.412896727361662 M-51.09229746503335 22.412896727361662 C-51.09602385746672 22.322800864954772, -51.09975024990009 22.23270500254788, -51.109375 22 M-51.09229746503335 22.412896727361662 C-51.097819586011994 22.27938415165142, -51.10334170699065 22.14587157594118, -51.109375 22 M-51.109375 22 C-51.109375 22, -51.109375 22, -51.109375 22 M-51.109375 22 C-51.109375 22, -51.109375 22, -51.109375 22 M-51.109375 22 C-51.109375 8.997769046284361, -51.109375 -4.004461907431278, -51.109375 -22 M-51.109375 22 C-51.109375 7.517623646289705, -51.109375 -6.96475270742059, -51.109375 -22 M-51.109375 -22 C-51.109375 -22, -51.109375 -22, -51.109375 -22 M-51.109375 -22 C-51.109375 -22, -51.109375 -22, -51.109375 -22 M-51.109375 -22 C-51.10352099243964 -22.141536853435888, -51.09766698487929 -22.283073706871775, -51.09229746503335 -22.41289672736166 M-51.109375 -22 C-51.104157803702506 -22.1261401766382, -51.09894060740501 -22.252280353276397, -51.09229746503335 -22.41289672736166 M-51.09229746503335 -22.41289672736166 C-51.07483815796804 -22.55296351655564, -51.05737885090274 -22.693030305749623, -51.04118151701361 -22.82297295140367 M-51.09229746503335 -22.41289672736166 C-51.0738759174672 -22.560683063321207, -51.05545436990106 -22.70846939928075, -51.04118151701361 -22.82297295140367 M-51.04118151701361 -22.82297295140367 C-51.019073547344824 -22.92841069353018, -50.99696557767604 -23.03384843565669, -50.95637632969665 -23.227427435703994 M-51.04118151701361 -22.82297295140367 C-51.01987845837705 -22.924571896792102, -50.99857539974048 -23.026170842180534, -50.95637632969665 -23.227427435703994 M-50.95637632969665 -23.227427435703994 C-50.9234198080045 -23.338126440708034, -50.89046328631236 -23.448825445712075, -50.838461208503176 -23.623497346023417 M-50.95637632969665 -23.227427435703994 C-50.92437339469598 -23.334923399473364, -50.89237045969531 -23.442419363242735, -50.838461208503176 -23.623497346023417 M-50.838461208503176 -23.623497346023417 C-50.783829345086886 -23.76350681267502, -50.7291974816706 -23.903516279326617, -50.68824163327529 -24.008477123264846 M-50.838461208503176 -23.623497346023417 C-50.79630238781934 -23.731541143717582, -50.7541435671355 -23.83958494141175, -50.68824163327529 -24.008477123264846 M-50.68824163327529 -24.008477123264846 C-50.64645350921987 -24.09395609727077, -50.604665385164445 -24.17943507127669, -50.50674375603245 -24.379736965185366 M-50.68824163327529 -24.008477123264846 C-50.630295439615395 -24.1270079569301, -50.57234924595551 -24.24553879059535, -50.50674375603245 -24.379736965185366 M-50.50674375603245 -24.379736965185366 C-50.43638164404814 -24.49781982508807, -50.36601953206383 -24.615902684990772, -50.295207391312644 -24.734740790612133 M-50.50674375603245 -24.379736965185366 C-50.46034691088562 -24.45760091797039, -50.41395006573879 -24.535464870755412, -50.295207391312644 -24.734740790612133 M-50.295207391312644 -24.734740790612133 C-50.202244259569646 -24.86494375778804, -50.10928112782665 -24.995146724963945, -50.05507754698197 -25.07106356344834 M-50.295207391312644 -24.734740790612133 C-50.2354819516413 -24.818391473579585, -50.17575651196995 -24.902042156547036, -50.05507754698197 -25.07106356344834 M-50.05507754698197 -25.07106356344834 C-49.970242532710806 -25.17122807552495, -49.88540751843965 -25.271392587601557, -49.78799455336566 -25.386407858128706 M-50.05507754698197 -25.07106356344834 C-49.993801850068124 -25.14341164208379, -49.93252615315428 -25.21575972071924, -49.78799455336566 -25.386407858128706 M-49.78799455336566 -25.386407858128706 C-49.71119072442988 -25.463211687064476, -49.63438689549412 -25.54001551600025, -49.495782858128706 -25.678619553365657 M-49.78799455336566 -25.386407858128706 C-49.70465595375539 -25.469746457738974, -49.62131735414512 -25.553085057349243, -49.495782858128706 -25.678619553365657 M-49.495782858128706 -25.678619553365657 C-49.411839515239755 -25.74971593814619, -49.32789617235081 -25.82081232292672, -49.18043856344834 -25.945702546981966 M-49.495782858128706 -25.678619553365657 C-49.377441035626724 -25.778849964243634, -49.25909921312475 -25.879080375121607, -49.18043856344834 -25.945702546981966 M-49.18043856344834 -25.945702546981966 C-49.07302187888444 -26.02239658564407, -48.965605194320545 -26.09909062430618, -48.844115790612136 -26.185832391312644 M-49.18043856344834 -25.945702546981966 C-49.055774216617664 -26.034711179806887, -48.93110986978698 -26.123719812631805, -48.844115790612136 -26.185832391312644 M-48.844115790612136 -26.185832391312644 C-48.70244294785234 -26.2702510820152, -48.560770105092544 -26.35466977271776, -48.489111965185366 -26.397368756032446 M-48.844115790612136 -26.185832391312644 C-48.72579781627908 -26.256334601088373, -48.60747984194604 -26.3268368108641, -48.489111965185366 -26.397368756032446 M-48.489111965185366 -26.397368756032446 C-48.35605101654432 -26.462418290065916, -48.22299006790327 -26.527467824099382, -48.117852123264846 -26.578866633275286 M-48.489111965185366 -26.397368756032446 C-48.414795307323836 -26.43369995623949, -48.34047864946231 -26.47003115644653, -48.117852123264846 -26.578866633275286 M-48.117852123264846 -26.578866633275286 C-48.010037220602065 -26.620936138840722, -47.90222231793929 -26.66300564440616, -47.73287234602342 -26.729086208503173 M-48.117852123264846 -26.578866633275286 C-48.000883950776334 -26.624507755809855, -47.88391577828782 -26.67014887834442, -47.73287234602342 -26.729086208503173 M-47.73287234602342 -26.729086208503173 C-47.61058553845712 -26.76549256848875, -47.48829873089082 -26.801898928474326, -47.336802435703994 -26.847001329696653 M-47.73287234602342 -26.729086208503173 C-47.57525727849888 -26.77601024717626, -47.41764221097435 -26.822934285849342, -47.336802435703994 -26.847001329696653 M-47.336802435703994 -26.847001329696653 C-47.19712531414246 -26.876288542269933, -47.05744819258092 -26.905575754843213, -46.93234795140367 -26.931806517013612 M-47.336802435703994 -26.847001329696653 C-47.24293736825807 -26.86668276465723, -47.14907230081214 -26.88636419961781, -46.93234795140367 -26.931806517013612 M-46.93234795140367 -26.931806517013612 C-46.77708688872179 -26.95115978829403, -46.62182582603992 -26.970513059574454, -46.52227172736166 -26.982922465033347 M-46.93234795140367 -26.931806517013612 C-46.81333174792027 -26.946641871306525, -46.69431554443688 -26.961477225599438, -46.52227172736166 -26.982922465033347 M-46.52227172736166 -26.982922465033347 C-46.43640469882775 -26.986473951603948, -46.350537670293846 -26.990025438174552, -46.109375 -27 M-46.52227172736166 -26.982922465033347 C-46.41114354666007 -26.987518760586084, -46.30001536595848 -26.99211505613882, -46.109375 -27 M-46.109375 -27 C-46.109375 -27, -46.109375 -27, -46.109375 -27 M-46.109375 -27 C-46.109375 -27, -46.109375 -27, -46.109375 -27" stroke="#9370DB" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="label" style="" transform="translate(-36.109375, -12)"><rect></rect><foreignobject width="72.21875" height="24">
+<div data-xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;">
+<span class="nodeLabel">
+<p>
+<strong>Keywords</strong>
+</p>
+</span>
+</div>
+</foreignobject></g></g><g class="node default" id="flowchart-B-1" transform="translate(95.2734375, 139)"><g class="basic label-container outer-path"><path d="M-82.2734375 -27 C-44.65669901961288 -27, -7.03996053922576 -27, 82.2734375 -27 C82.2734375 -27, 82.2734375 -27, 82.2734375 -27 C82.38160677115675 -26.995526085851296, 82.4897760423135 -26.99105217170259, 82.68633422736166 -26.982922465033347 C82.80132553887022 -26.968588813001887, 82.91631685037878 -26.95425516097043, 83.09641045140367 -26.931806517013612 C83.21183410964902 -26.9076047209197, 83.32725776789437 -26.883402924825784, 83.500864935704 -26.847001329696653 C83.58261588110493 -26.82266301874832, 83.66436682650586 -26.798324707799985, 83.89693484602341 -26.729086208503173 C84.02021093174505 -26.680983730587176, 84.1434870174667 -26.632881252671183, 84.28191462326485 -26.578866633275286 C84.36643682241245 -26.537546247946704, 84.45095902156004 -26.496225862618118, 84.65317446518537 -26.397368756032446 C84.76043339714587 -26.333456305164127, 84.86769232910638 -26.269543854295808, 85.00817829061214 -26.185832391312644 C85.10683341390451 -26.11539398716045, 85.2054885371969 -26.044955583008257, 85.34450106344833 -25.94570254698197 C85.42807958780845 -25.87491514773392, 85.51165811216858 -25.804127748485865, 85.6598453581287 -25.678619553365657 C85.72962398013381 -25.608840931360557, 85.79940260213891 -25.539062309355458, 85.95205705336566 -25.386407858128706 C86.05103543475819 -25.269544304046818, 86.15001381615072 -25.15268074996493, 86.21914004698196 -25.07106356344834 C86.27606090886091 -24.991340936080988, 86.33298177073986 -24.911618308713635, 86.45926989131264 -24.734740790612136 C86.51435913800084 -24.6422891058151, 86.56944838468903 -24.54983742101806, 86.67080625603245 -24.37973696518537 C86.72205789375657 -24.274900064563298, 86.77330953148069 -24.170063163941222, 86.85230413327528 -24.008477123264846 C86.90732737615691 -23.867464637005728, 86.96235061903856 -23.726452150746614, 87.00252370850318 -23.623497346023417 C87.04708769469457 -23.473809555045882, 87.09165168088596 -23.324121764068348, 87.12043882969665 -23.227427435703994 C87.13792675174297 -23.14402371104399, 87.15541467378927 -23.06061998638398, 87.20524401701361 -22.82297295140367 C87.22433226950108 -22.669837994372276, 87.24342052198855 -22.51670303734088, 87.25635996503335 -22.412896727361662 C87.26106759655329 -22.299076691156085, 87.26577522807322 -22.185256654950503, 87.2734375 -22 C87.2734375 -22, 87.2734375 -22, 87.2734375 -22 C87.2734375 -12.131717835428082, 87.2734375 -2.2634356708561647, 87.2734375 22 C87.2734375 22, 87.2734375 22, 87.2734375 22 C87.26685133090496 22.159238887257878, 87.2602651618099 22.318477774515756, 87.25635996503335 22.412896727361662 C87.23964063907553 22.547027039386062, 87.22292131311771 22.681157351410462, 87.20524401701361 22.82297295140367 C87.17373596178103 22.973241757281922, 87.14222790654844 23.12351056316017, 87.12043882969665 23.227427435703994 C87.08543608145395 23.34499959453404, 87.05043333321123 23.462571753364085, 87.00252370850318 23.623497346023417 C86.94704920253565 23.765666320456727, 86.89157469656813 23.907835294890035, 86.85230413327528 24.008477123264846 C86.7948227782609 24.126057114282965, 86.7373414232465 24.243637105301083, 86.67080625603245 24.379736965185366 C86.61580577266524 24.47203968590926, 86.56080528929803 24.564342406633152, 86.45926989131264 24.734740790612133 C86.37159106386079 24.857542629133413, 86.28391223640892 24.980344467654696, 86.21914004698196 25.07106356344834 C86.13559379421885 25.169706437687722, 86.05204754145575 25.2683493119271, 85.95205705336566 25.386407858128706 C85.86873414810867 25.46973076338569, 85.7854112428517 25.553053668642672, 85.6598453581287 25.678619553365657 C85.59056384753015 25.737297999638734, 85.52128233693158 25.795976445911815, 85.34450106344833 25.94570254698197 C85.27048523903149 25.9985488298707, 85.19646941461464 26.051395112759433, 85.00817829061214 26.185832391312644 C84.90677968249517 26.24625284712865, 84.80538107437822 26.306673302944652, 84.65317446518537 26.397368756032446 C84.57557192607052 26.435306325701006, 84.49796938695569 26.473243895369567, 84.28191462326485 26.578866633275286 C84.18437254819348 26.616927669075817, 84.08683047312212 26.654988704876352, 83.89693484602341 26.729086208503173 C83.7860997333443 26.762083251205837, 83.67526462066519 26.7950802939085, 83.500864935704 26.847001329696653 C83.36961270859362 26.874522027668686, 83.23836048148324 26.90204272564072, 83.09641045140367 26.931806517013612 C82.99676091444887 26.94422781884127, 82.89711137749408 26.956649120668928, 82.68633422736166 26.982922465033347 C82.55874512749979 26.98819958923866, 82.43115602763793 26.993476713443975, 82.2734375 27 C82.2734375 27, 82.2734375 27, 82.2734375 27 C18.146664780213143 27, -45.98010793957371 27, -82.2734375 27 C-82.2734375 27, -82.2734375 27, -82.2734375 27 C-82.39765093852529 26.994862494180328, -82.52186437705058 26.989724988360656, -82.68633422736166 26.982922465033347 C-82.78095141121726 26.97112844536533, -82.87556859507288 26.959334425697318, -83.09641045140367 26.931806517013612 C-83.24573799773692 26.900495823153264, -83.39506554407016 26.869185129292912, -83.500864935704 26.847001329696653 C-83.62067416086914 26.811332577950147, -83.74048338603428 26.775663826203637, -83.89693484602341 26.729086208503173 C-83.98242208752264 26.695728983358947, -84.06790932902186 26.66237175821472, -84.28191462326485 26.578866633275286 C-84.37044532540608 26.53558661024255, -84.4589760275473 26.492306587209814, -84.65317446518537 26.397368756032446 C-84.73085303092529 26.35108237758704, -84.8085315966652 26.304795999141636, -85.00817829061214 26.185832391312644 C-85.11362980461847 26.110541457459924, -85.2190813186248 26.0352505236072, -85.34450106344833 25.94570254698197 C-85.43051254559359 25.872854537602215, -85.51652402773882 25.800006528222458, -85.6598453581287 25.67861955336566 C-85.71949682096293 25.618968090531443, -85.77914828379714 25.559316627697225, -85.95205705336566 25.386407858128706 C-86.0509167954096 25.269684381261, -86.14977653745355 25.152960904393293, -86.21914004698196 25.07106356344834 C-86.3026271998947 24.95413253039797, -86.38611435280744 24.837201497347596, -86.45926989131264 24.734740790612133 C-86.5055072793105 24.657144441451436, -86.55174466730837 24.57954809229074, -86.67080625603245 24.37973696518537 C-86.71496151817661 24.28941593282603, -86.75911678032078 24.199094900466694, -86.85230413327528 24.00847712326485 C-86.88403196326975 23.927165663655845, -86.91575979326421 23.84585420404684, -87.00252370850318 23.623497346023417 C-87.04413562162013 23.483725393710298, -87.08574753473708 23.34395344139718, -87.12043882969665 23.227427435703994 C-87.14940705555331 23.08927163155301, -87.17837528140997 22.951115827402024, -87.20524401701361 22.82297295140367 C-87.21553487541667 22.740414835599044, -87.22582573381973 22.657856719794417, -87.25635996503335 22.412896727361662 C-87.26050570899054 22.312661879900073, -87.26465145294773 22.212427032438487, -87.2734375 22 C-87.2734375 22, -87.2734375 22, -87.2734375 22 C-87.2734375 8.957729189673557, -87.2734375 -4.084541620652885, -87.2734375 -22 C-87.2734375 -22, -87.2734375 -22, -87.2734375 -22 C-87.26716898234285 -22.151558783577354, -87.2609004646857 -22.303117567154708, -87.25635996503335 -22.41289672736166 C-87.24327788247274 -22.517847358757376, -87.23019579991212 -22.622797990153096, -87.20524401701361 -22.82297295140367 C-87.18652966609142 -22.912225783579625, -87.16781531516922 -23.00147861575558, -87.12043882969665 -23.227427435703994 C-87.08182456882571 -23.357130451614132, -87.04321030795478 -23.486833467524267, -87.00252370850318 -23.623497346023417 C-86.94250621105648 -23.777309009800003, -86.8824887136098 -23.93112067357659, -86.85230413327528 -24.008477123264846 C-86.79784722197823 -24.119870515775833, -86.74339031068118 -24.231263908286824, -86.67080625603245 -24.379736965185366 C-86.60523373082984 -24.489781861346152, -86.53966120562723 -24.59982675750694, -86.45926989131264 -24.734740790612133 C-86.37002386357516 -24.85973762970538, -86.28077783583767 -24.984734468798624, -86.21914004698196 -25.07106356344834 C-86.11450731576357 -25.194603195754333, -86.0098745845452 -25.318142828060328, -85.95205705336566 -25.386407858128706 C-85.86255077635238 -25.475914135141995, -85.77304449933908 -25.565420412155284, -85.6598453581287 -25.678619553365657 C-85.54403553939257 -25.776705466445396, -85.42822572065643 -25.87479137952513, -85.34450106344833 -25.945702546981966 C-85.21999216059031 -26.03460019494362, -85.0954832577323 -26.123497842905277, -85.00817829061214 -26.185832391312644 C-84.91524795557706 -26.24120685163538, -84.82231762054198 -26.29658131195811, -84.65317446518537 -26.397368756032446 C-84.5672101501732 -26.439394148847985, -84.48124583516102 -26.481419541663524, -84.28191462326485 -26.578866633275286 C-84.20011996692003 -26.61078300722114, -84.1183253105752 -26.642699381167, -83.89693484602341 -26.729086208503173 C-83.79060907130632 -26.760740763128755, -83.68428329658924 -26.79239531775434, -83.500864935704 -26.847001329696653 C-83.38832134224411 -26.870599239709197, -83.27577774878424 -26.89419714972174, -83.09641045140367 -26.931806517013612 C-82.99555970614863 -26.944377549299748, -82.8947089608936 -26.95694858158588, -82.68633422736167 -26.982922465033347 C-82.59865134800037 -26.986549055749716, -82.51096846863906 -26.99017564646609, -82.2734375 -27 C-82.2734375 -27, -82.2734375 -27, -82.2734375 -27" stroke="none" stroke-width="0" fill="#ECECFF" style=""></path><path d="M-82.2734375 -27 C-20.875814108666084 -27, 40.52180928266783 -27, 82.2734375 -27 M-82.2734375 -27 C-34.9140356962228 -27, 12.445366107554406 -27, 82.2734375 -27 M82.2734375 -27 C82.2734375 -27, 82.2734375 -27, 82.2734375 -27 M82.2734375 -27 C82.2734375 -27, 82.2734375 -27, 82.2734375 -27 M82.2734375 -27 C82.36208541281236 -26.996333495204848, 82.45073332562471 -26.9926669904097, 82.68633422736166 -26.982922465033347 M82.2734375 -27 C82.4143101680258 -26.99417346335141, 82.55518283605161 -26.988346926702818, 82.68633422736166 -26.982922465033347 M82.68633422736166 -26.982922465033347 C82.78626609583935 -26.97046597061806, 82.88619796431703 -26.958009476202776, 83.09641045140367 -26.931806517013612 M82.68633422736166 -26.982922465033347 C82.8047710724821 -26.96815932768506, 82.92320791760255 -26.95339619033678, 83.09641045140367 -26.931806517013612 M83.09641045140367 -26.931806517013612 C83.21959318107804 -26.905977814725095, 83.34277591075241 -26.880149112436577, 83.500864935704 -26.847001329696653 M83.09641045140367 -26.931806517013612 C83.20240257348513 -26.909582306092105, 83.30839469556659 -26.887358095170597, 83.500864935704 -26.847001329696653 M83.500864935704 -26.847001329696653 C83.62328899689136 -26.810554107537655, 83.74571305807872 -26.77410688537866, 83.89693484602341 -26.729086208503173 M83.500864935704 -26.847001329696653 C83.60265804212088 -26.816696208890765, 83.70445114853777 -26.786391088084873, 83.89693484602341 -26.729086208503173 M83.89693484602341 -26.729086208503173 C84.03088506022922 -26.67681867272801, 84.16483527443502 -26.624551136952853, 84.28191462326485 -26.578866633275286 M83.89693484602341 -26.729086208503173 C83.97865785516811 -26.69719779138156, 84.0603808643128 -26.665309374259945, 84.28191462326485 -26.578866633275286 M84.28191462326485 -26.578866633275286 C84.36621988390156 -26.537652302722282, 84.45052514453828 -26.496437972169282, 84.65317446518537 -26.397368756032446 M84.28191462326485 -26.578866633275286 C84.3725869039642 -26.534539656281037, 84.46325918466356 -26.49021267928679, 84.65317446518537 -26.397368756032446 M84.65317446518537 -26.397368756032446 C84.77316414354499 -26.325870426870562, 84.89315382190459 -26.25437209770868, 85.00817829061214 -26.185832391312644 M84.65317446518537 -26.397368756032446 C84.7313287490206 -26.350798911130322, 84.80948303285584 -26.304229066228203, 85.00817829061214 -26.185832391312644 M85.00817829061214 -26.185832391312644 C85.08032938183281 -26.134317502335595, 85.1524804730535 -26.082802613358545, 85.34450106344833 -25.94570254698197 M85.00817829061214 -26.185832391312644 C85.11005404804696 -26.11309449858063, 85.21192980548179 -26.04035660584861, 85.34450106344833 -25.94570254698197 M85.34450106344833 -25.94570254698197 C85.45309478111761 -25.853728359745023, 85.56168849878689 -25.761754172508077, 85.6598453581287 -25.678619553365657 M85.34450106344833 -25.94570254698197 C85.46918064912795 -25.8401043245061, 85.59386023480756 -25.73450610203023, 85.6598453581287 -25.678619553365657 M85.6598453581287 -25.678619553365657 C85.7719631408699 -25.566501770624463, 85.8840809236111 -25.454383987883272, 85.95205705336566 -25.386407858128706 M85.6598453581287 -25.678619553365657 C85.76521760686903 -25.573247304625333, 85.87058985560935 -25.46787505588501, 85.95205705336566 -25.386407858128706 M85.95205705336566 -25.386407858128706 C86.03328733461916 -25.29049944628362, 86.11451761587266 -25.194591034438528, 86.21914004698196 -25.07106356344834 M85.95205705336566 -25.386407858128706 C86.01841843645036 -25.308055121177887, 86.08477981953504 -25.229702384227068, 86.21914004698196 -25.07106356344834 M86.21914004698196 -25.07106356344834 C86.27443984518149 -24.993611377029826, 86.32973964338103 -24.91615919061131, 86.45926989131264 -24.734740790612136 M86.21914004698196 -25.07106356344834 C86.30233127666415 -24.954546996670263, 86.38552250634633 -24.838030429892186, 86.45926989131264 -24.734740790612136 M86.45926989131264 -24.734740790612136 C86.54114781576754 -24.597331903785534, 86.62302574022245 -24.459923016958932, 86.67080625603245 -24.37973696518537 M86.45926989131264 -24.734740790612136 C86.53358523157215 -24.61002355764389, 86.60790057183165 -24.48530632467564, 86.67080625603245 -24.37973696518537 M86.67080625603245 -24.37973696518537 C86.7204278175916 -24.27823443865361, 86.77004937915075 -24.176731912121852, 86.85230413327528 -24.008477123264846 M86.67080625603245 -24.37973696518537 C86.73977175644283 -24.238665779288954, 86.80873725685322 -24.09759459339254, 86.85230413327528 -24.008477123264846 M86.85230413327528 -24.008477123264846 C86.88942923178386 -23.913333649904466, 86.92655433029246 -23.81819017654409, 87.00252370850318 -23.623497346023417 M86.85230413327528 -24.008477123264846 C86.90946125361154 -23.861995977772118, 86.9666183739478 -23.715514832279386, 87.00252370850318 -23.623497346023417 M87.00252370850318 -23.623497346023417 C87.04517502446474 -23.48023410109842, 87.0878263404263 -23.336970856173426, 87.12043882969665 -23.227427435703994 M87.00252370850318 -23.623497346023417 C87.0350954961254 -23.5140906399801, 87.06766728374762 -23.40468393393678, 87.12043882969665 -23.227427435703994 M87.12043882969665 -23.227427435703994 C87.14054393159357 -23.131541807987226, 87.1606490334905 -23.035656180270458, 87.20524401701361 -22.82297295140367 M87.12043882969665 -23.227427435703994 C87.14421192356646 -23.11404835211803, 87.16798501743625 -23.000669268532064, 87.20524401701361 -22.82297295140367 M87.20524401701361 -22.82297295140367 C87.22240917397325 -22.68526597297936, 87.23957433093287 -22.547558994555047, 87.25635996503335 -22.412896727361662 M87.20524401701361 -22.82297295140367 C87.22362810417364 -22.675487140475674, 87.24201219133367 -22.528001329547678, 87.25635996503335 -22.412896727361662 M87.25635996503335 -22.412896727361662 C87.26059086090594 -22.31060309640086, 87.26482175677853 -22.208309465440063, 87.2734375 -22 M87.25635996503335 -22.412896727361662 C87.26247282447964 -22.265101412339778, 87.26858568392592 -22.117306097317893, 87.2734375 -22 M87.2734375 -22 C87.2734375 -22, 87.2734375 -22, 87.2734375 -22 M87.2734375 -22 C87.2734375 -22, 87.2734375 -22, 87.2734375 -22 M87.2734375 -22 C87.2734375 -8.593109293608215, 87.2734375 4.81378141278357, 87.2734375 22 M87.2734375 -22 C87.2734375 -12.708832105169154, 87.2734375 -3.417664210338309, 87.2734375 22 M87.2734375 22 C87.2734375 22, 87.2734375 22, 87.2734375 22 M87.2734375 22 C87.2734375 22, 87.2734375 22, 87.2734375 22 M87.2734375 22 C87.26953289039481 22.09440475635112, 87.26562828078964 22.188809512702242, 87.25635996503335 22.412896727361662 M87.2734375 22 C87.26935526571967 22.09869932504689, 87.26527303143934 22.197398650093778, 87.25635996503335 22.412896727361662 M87.25635996503335 22.412896727361662 C87.2437724850089 22.51387942412461, 87.23118500498447 22.614862120887555, 87.20524401701361 22.82297295140367 M87.25635996503335 22.412896727361662 C87.23812607062844 22.559177621227875, 87.21989217622354 22.705458515094087, 87.20524401701361 22.82297295140367 M87.20524401701361 22.82297295140367 C87.17992695471213 22.94371555808967, 87.15460989241065 23.064458164775676, 87.12043882969665 23.227427435703994 M87.20524401701361 22.82297295140367 C87.17266971581851 22.9783269174537, 87.14009541462342 23.13368088350373, 87.12043882969665 23.227427435703994 M87.12043882969665 23.227427435703994 C87.08048883378042 23.361617106542237, 87.04053883786419 23.49580677738048, 87.00252370850318 23.623497346023417 M87.12043882969665 23.227427435703994 C87.08735946832765 23.338539051909258, 87.05428010695864 23.44965066811452, 87.00252370850318 23.623497346023417 M87.00252370850318 23.623497346023417 C86.95548512714052 23.744046898551932, 86.90844654577788 23.864596451080445, 86.85230413327528 24.008477123264846 M87.00252370850318 23.623497346023417 C86.95917442232648 23.734592045303174, 86.9158251361498 23.845686744582927, 86.85230413327528 24.008477123264846 M86.85230413327528 24.008477123264846 C86.80481621347215 24.10561521582589, 86.757328293669 24.202753308386935, 86.67080625603245 24.379736965185366 M86.85230413327528 24.008477123264846 C86.81009058667877 24.094826312987635, 86.76787704008227 24.181175502710424, 86.67080625603245 24.379736965185366 M86.67080625603245 24.379736965185366 C86.59574547162435 24.505705214851112, 86.52068468721625 24.631673464516858, 86.45926989131264 24.734740790612133 M86.67080625603245 24.379736965185366 C86.59938540699086 24.499596615125803, 86.52796455794929 24.61945626506624, 86.45926989131264 24.734740790612133 M86.45926989131264 24.734740790612133 C86.36866963410252 24.861634346094654, 86.27806937689239 24.98852790157718, 86.21914004698196 25.07106356344834 M86.45926989131264 24.734740790612133 C86.37860783327956 24.847715032093777, 86.29794577524646 24.960689273575422, 86.21914004698196 25.07106356344834 M86.21914004698196 25.07106356344834 C86.11888596372131 25.189433335879734, 86.01863188046066 25.307803108311127, 85.95205705336566 25.386407858128706 M86.21914004698196 25.07106356344834 C86.15777623904727 25.14351567456953, 86.09641243111257 25.215967785690722, 85.95205705336566 25.386407858128706 M85.95205705336566 25.386407858128706 C85.86698318199927 25.471481729495096, 85.78190931063288 25.55655560086149, 85.6598453581287 25.678619553365657 M85.95205705336566 25.386407858128706 C85.8368339655643 25.501630945930074, 85.72161087776293 25.616854033731443, 85.6598453581287 25.678619553365657 M85.6598453581287 25.678619553365657 C85.54030632983529 25.7798639458255, 85.42076730154186 25.881108338285348, 85.34450106344833 25.94570254698197 M85.6598453581287 25.678619553365657 C85.57732931345141 25.748507078225202, 85.49481326877411 25.818394603084748, 85.34450106344833 25.94570254698197 M85.34450106344833 25.94570254698197 C85.26394043589968 26.003221729490196, 85.18337980835103 26.060740911998426, 85.00817829061214 26.185832391312644 M85.34450106344833 25.94570254698197 C85.2168211880539 26.036864225818267, 85.08914131265946 26.128025904654564, 85.00817829061214 26.185832391312644 M85.00817829061214 26.185832391312644 C84.89524886042284 26.253123725718417, 84.78231943023356 26.32041506012419, 84.65317446518537 26.397368756032446 M85.00817829061214 26.185832391312644 C84.90313406059333 26.24842516626727, 84.79808983057453 26.3110179412219, 84.65317446518537 26.397368756032446 M84.65317446518537 26.397368756032446 C84.52181842044357 26.46158481333702, 84.39046237570174 26.52580087064159, 84.28191462326485 26.578866633275286 M84.65317446518537 26.397368756032446 C84.57041763591937 26.437826104614583, 84.48766080665337 26.478283453196724, 84.28191462326485 26.578866633275286 M84.28191462326485 26.578866633275286 C84.14925959578852 26.630628785620342, 84.0166045683122 26.6823909379654, 83.89693484602341 26.729086208503173 M84.28191462326485 26.578866633275286 C84.19660706656644 26.612153745192668, 84.11129950986802 26.64544085711005, 83.89693484602341 26.729086208503173 M83.89693484602341 26.729086208503173 C83.78073813446755 26.763679468350514, 83.6645414229117 26.79827272819786, 83.500864935704 26.847001329696653 M83.89693484602341 26.729086208503173 C83.78959054845659 26.761043990519013, 83.68224625088976 26.793001772534854, 83.500864935704 26.847001329696653 M83.500864935704 26.847001329696653 C83.40434086811513 26.86724029835744, 83.30781680052624 26.88747926701823, 83.09641045140367 26.931806517013612 M83.500864935704 26.847001329696653 C83.3631958043166 26.8758675110057, 83.22552667292919 26.904733692314753, 83.09641045140367 26.931806517013612 M83.09641045140367 26.931806517013612 C82.94754878845916 26.95036210394865, 82.79868712551465 26.968917690883686, 82.68633422736166 26.982922465033347 M83.09641045140367 26.931806517013612 C82.98922913419966 26.945166654270256, 82.88204781699564 26.9585267915269, 82.68633422736166 26.982922465033347 M82.68633422736166 26.982922465033347 C82.54154385890062 26.988911038970535, 82.39675349043961 26.99489961290772, 82.2734375 27 M82.68633422736166 26.982922465033347 C82.54535436577044 26.9887534352406, 82.40437450417922 26.994584405447853, 82.2734375 27 M82.2734375 27 C82.2734375 27, 82.2734375 27, 82.2734375 27 M82.2734375 27 C82.2734375 27, 82.2734375 27, 82.2734375 27 M82.2734375 27 C34.08429570411603 27, -14.10484609176794 27, -82.2734375 27 M82.2734375 27 C26.499395590829977 27, -29.274646318340046 27, -82.2734375 27 M-82.2734375 27 C-82.2734375 27, -82.2734375 27, -82.2734375 27 M-82.2734375 27 C-82.2734375 27, -82.2734375 27, -82.2734375 27 M-82.2734375 27 C-82.42338609500712 26.993798080234743, -82.57333469001424 26.987596160469483, -82.68633422736166 26.982922465033347 M-82.2734375 27 C-82.37190361430267 26.995927411387395, -82.47036972860533 26.991854822774794, -82.68633422736166 26.982922465033347 M-82.68633422736166 26.982922465033347 C-82.79256684839513 26.96968058263104, -82.8987994694286 26.95643870022873, -83.09641045140367 26.931806517013612 M-82.68633422736166 26.982922465033347 C-82.80166394855934 26.96854663027813, -82.91699366975702 26.954170795522913, -83.09641045140367 26.931806517013612 M-83.09641045140367 26.931806517013612 C-83.20647536490888 26.908728331533776, -83.31654027841411 26.885650146053937, -83.500864935704 26.847001329696653 M-83.09641045140367 26.931806517013612 C-83.20978936290823 26.90803345922549, -83.32316827441278 26.884260401437366, -83.500864935704 26.847001329696653 M-83.500864935704 26.847001329696653 C-83.65568231206164 26.800910199771266, -83.81049968841928 26.75481906984588, -83.89693484602341 26.729086208503173 M-83.500864935704 26.847001329696653 C-83.65215569216404 26.801960120004527, -83.80344644862409 26.756918910312397, -83.89693484602341 26.729086208503173 M-83.89693484602341 26.729086208503173 C-83.99072398058338 26.69248957463439, -84.08451311514335 26.65589294076561, -84.28191462326485 26.578866633275286 M-83.89693484602341 26.729086208503173 C-84.04734574821262 26.670395692345657, -84.19775665040181 26.611705176188142, -84.28191462326485 26.578866633275286 M-84.28191462326485 26.578866633275286 C-84.35622675711772 26.542537644721307, -84.43053889097061 26.506208656167324, -84.65317446518537 26.397368756032446 M-84.28191462326485 26.578866633275286 C-84.3933924662746 26.524368436645087, -84.50487030928437 26.469870240014885, -84.65317446518537 26.397368756032446 M-84.65317446518537 26.397368756032446 C-84.76787228124263 26.32902369236761, -84.88257009729989 26.260678628702774, -85.00817829061214 26.185832391312644 M-84.65317446518537 26.397368756032446 C-84.76879066439743 26.328476454788547, -84.88440686360947 26.259584153544647, -85.00817829061214 26.185832391312644 M-85.00817829061214 26.185832391312644 C-85.08399786767669 26.131698253786983, -85.15981744474122 26.07756411626132, -85.34450106344833 25.94570254698197 M-85.00817829061214 26.185832391312644 C-85.13665497067299 26.09410180487935, -85.26513165073385 26.00237121844606, -85.34450106344833 25.94570254698197 M-85.34450106344833 25.94570254698197 C-85.45413394826795 25.852848230064346, -85.56376683308757 25.759993913146726, -85.6598453581287 25.67861955336566 M-85.34450106344833 25.94570254698197 C-85.42487570794133 25.877628695562542, -85.50525035243433 25.809554844143115, -85.6598453581287 25.67861955336566 M-85.6598453581287 25.67861955336566 C-85.74620093349876 25.592263977995607, -85.83255650886882 25.50590840262555, -85.95205705336566 25.386407858128706 M-85.6598453581287 25.67861955336566 C-85.76281670721757 25.5756482042768, -85.86578805630643 25.472676855187938, -85.95205705336566 25.386407858128706 M-85.95205705336566 25.386407858128706 C-86.011129786488 25.316660813926912, -86.07020251961033 25.24691376972512, -86.21914004698196 25.07106356344834 M-85.95205705336566 25.386407858128706 C-86.05477890815739 25.265124393356352, -86.15750076294913 25.143840928583998, -86.21914004698196 25.07106356344834 M-86.21914004698196 25.07106356344834 C-86.306456529584 24.948769220465383, -86.39377301218603 24.826474877482426, -86.45926989131264 24.734740790612133 M-86.21914004698196 25.07106356344834 C-86.27181773735123 24.997283867546816, -86.32449542772049 24.923504171645288, -86.45926989131264 24.734740790612133 M-86.45926989131264 24.734740790612133 C-86.52459446176697 24.625112016210327, -86.5899190322213 24.515483241808518, -86.67080625603245 24.37973696518537 M-86.45926989131264 24.734740790612133 C-86.53932016805697 24.600399092397016, -86.61937044480132 24.466057394181902, -86.67080625603245 24.37973696518537 M-86.67080625603245 24.37973696518537 C-86.72796792633973 24.26281089968765, -86.785129596647 24.145884834189932, -86.85230413327528 24.00847712326485 M-86.67080625603245 24.37973696518537 C-86.73727076378984 24.24378164152988, -86.80373527154723 24.10782631787439, -86.85230413327528 24.00847712326485 M-86.85230413327528 24.00847712326485 C-86.88257013380853 23.930912011490285, -86.91283613434177 23.85334689971572, -87.00252370850318 23.623497346023417 M-86.85230413327528 24.00847712326485 C-86.90068788484295 23.884480194952626, -86.94907163641062 23.760483266640403, -87.00252370850318 23.623497346023417 M-87.00252370850318 23.623497346023417 C-87.04396127628759 23.4843110093593, -87.08539884407199 23.345124672695185, -87.12043882969665 23.227427435703994 M-87.00252370850318 23.623497346023417 C-87.04501845594474 23.480760005486633, -87.08751320338632 23.338022664949847, -87.12043882969665 23.227427435703994 M-87.12043882969665 23.227427435703994 C-87.146249285076 23.104331729529903, -87.17205974045532 22.981236023355812, -87.20524401701361 22.82297295140367 M-87.12043882969665 23.227427435703994 C-87.14599682815577 23.105535751792033, -87.1715548266149 22.98364406788007, -87.20524401701361 22.82297295140367 M-87.20524401701361 22.82297295140367 C-87.21953379481951 22.708333619608865, -87.23382357262541 22.593694287814056, -87.25635996503335 22.412896727361662 M-87.20524401701361 22.82297295140367 C-87.21728006931656 22.726414067689745, -87.2293161216195 22.62985518397582, -87.25635996503335 22.412896727361662 M-87.25635996503335 22.412896727361662 C-87.26065938317035 22.30894638079283, -87.26495880130734 22.204996034223992, -87.2734375 22 M-87.25635996503335 22.412896727361662 C-87.25980454050698 22.329614570833236, -87.26324911598061 22.246332414304806, -87.2734375 22 M-87.2734375 22 C-87.2734375 22, -87.2734375 22, -87.2734375 22 M-87.2734375 22 C-87.2734375 22, -87.2734375 22, -87.2734375 22 M-87.2734375 22 C-87.2734375 12.87776172333665, -87.2734375 3.755523446673301, -87.2734375 -22 M-87.2734375 22 C-87.2734375 5.766444249316027, -87.2734375 -10.467111501367945, -87.2734375 -22 M-87.2734375 -22 C-87.2734375 -22, -87.2734375 -22, -87.2734375 -22 M-87.2734375 -22 C-87.2734375 -22, -87.2734375 -22, -87.2734375 -22 M-87.2734375 -22 C-87.2678956042679 -22.133990685167927, -87.26235370853581 -22.26798137033585, -87.25635996503335 -22.41289672736166 M-87.2734375 -22 C-87.26805795161934 -22.130065488104446, -87.26267840323868 -22.26013097620889, -87.25635996503335 -22.41289672736166 M-87.25635996503335 -22.41289672736166 C-87.24598599882232 -22.496121573167454, -87.23561203261129 -22.57934641897325, -87.20524401701361 -22.82297295140367 M-87.25635996503335 -22.41289672736166 C-87.2440621790142 -22.511555362292306, -87.23176439299503 -22.610213997222957, -87.20524401701361 -22.82297295140367 M-87.20524401701361 -22.82297295140367 C-87.17820515601636 -22.95192719260873, -87.15116629501911 -23.08088143381379, -87.12043882969665 -23.227427435703994 M-87.20524401701361 -22.82297295140367 C-87.17136080411947 -22.98456940359139, -87.13747759122535 -23.14616585577911, -87.12043882969665 -23.227427435703994 M-87.12043882969665 -23.227427435703994 C-87.08266797225458 -23.354297509434577, -87.04489711481251 -23.481167583165163, -87.00252370850318 -23.623497346023417 M-87.12043882969665 -23.227427435703994 C-87.08686564178286 -23.34019778603364, -87.05329245386908 -23.45296813636329, -87.00252370850318 -23.623497346023417 M-87.00252370850318 -23.623497346023417 C-86.96964161391529 -23.707766932263922, -86.93675951932738 -23.792036518504432, -86.85230413327528 -24.008477123264846 M-87.00252370850318 -23.623497346023417 C-86.94628159671606 -23.767633525576194, -86.89003948492895 -23.911769705128975, -86.85230413327528 -24.008477123264846 M-86.85230413327528 -24.008477123264846 C-86.79498370470283 -24.125727933984535, -86.73766327613038 -24.242978744704224, -86.67080625603245 -24.379736965185366 M-86.85230413327528 -24.008477123264846 C-86.80429972899971 -24.106671701700567, -86.75629532472414 -24.204866280136283, -86.67080625603245 -24.379736965185366 M-86.67080625603245 -24.379736965185366 C-86.61770553322687 -24.468851476318616, -86.56460481042127 -24.557965987451862, -86.45926989131264 -24.734740790612133 M-86.67080625603245 -24.379736965185366 C-86.60673694561761 -24.487259141430794, -86.54266763520279 -24.594781317676226, -86.45926989131264 -24.734740790612133 M-86.45926989131264 -24.734740790612133 C-86.39172346200907 -24.829345451111056, -86.32417703270549 -24.92395011160998, -86.21914004698196 -25.07106356344834 M-86.45926989131264 -24.734740790612133 C-86.37150050551115 -24.857669463993687, -86.28373111970966 -24.980598137375242, -86.21914004698196 -25.07106356344834 M-86.21914004698196 -25.07106356344834 C-86.1400217368626 -25.164478375687327, -86.06090342674324 -25.257893187926314, -85.95205705336566 -25.386407858128706 M-86.21914004698196 -25.07106356344834 C-86.13360223376087 -25.17205786867714, -86.04806442053977 -25.27305217390594, -85.95205705336566 -25.386407858128706 M-85.95205705336566 -25.386407858128706 C-85.87472481068808 -25.463740100806287, -85.7973925680105 -25.541072343483865, -85.6598453581287 -25.678619553365657 M-85.95205705336566 -25.386407858128706 C-85.85452194539546 -25.483942966098912, -85.75698683742525 -25.581478074069118, -85.6598453581287 -25.678619553365657 M-85.6598453581287 -25.678619553365657 C-85.576573442999 -25.749147267842137, -85.49330152786929 -25.81967498231862, -85.34450106344833 -25.945702546981966 M-85.6598453581287 -25.678619553365657 C-85.55426152021565 -25.768044502486426, -85.4486776823026 -25.857469451607198, -85.34450106344833 -25.945702546981966 M-85.34450106344833 -25.945702546981966 C-85.22689649422038 -26.02967059548232, -85.10929192499245 -26.113638643982668, -85.00817829061214 -26.185832391312644 M-85.34450106344833 -25.945702546981966 C-85.22581046371805 -26.030446006357018, -85.10711986398776 -26.11518946573207, -85.00817829061214 -26.185832391312644 M-85.00817829061214 -26.185832391312644 C-84.90077055594485 -26.24983350934847, -84.79336282127755 -26.313834627384296, -84.65317446518537 -26.397368756032446 M-85.00817829061214 -26.185832391312644 C-84.8733893132204 -26.266149188596366, -84.73860033582866 -26.346465985880087, -84.65317446518537 -26.397368756032446 M-84.65317446518537 -26.397368756032446 C-84.56777018752658 -26.43912036326889, -84.48236590986778 -26.480871970505333, -84.28191462326485 -26.578866633275286 M-84.65317446518537 -26.397368756032446 C-84.56821706716944 -26.438901897123607, -84.48325966915351 -26.480435038214765, -84.28191462326485 -26.578866633275286 M-84.28191462326485 -26.578866633275286 C-84.14622736419393 -26.631811966060095, -84.01054010512301 -26.684757298844907, -83.89693484602341 -26.729086208503173 M-84.28191462326485 -26.578866633275286 C-84.16231478032142 -26.62553463680789, -84.04271493737798 -26.672202640340494, -83.89693484602341 -26.729086208503173 M-83.89693484602341 -26.729086208503173 C-83.75846564762594 -26.770310274975266, -83.61999644922845 -26.811534341447356, -83.500864935704 -26.847001329696653 M-83.89693484602341 -26.729086208503173 C-83.77762793704835 -26.764605414240535, -83.6583210280733 -26.800124619977893, -83.500864935704 -26.847001329696653 M-83.500864935704 -26.847001329696653 C-83.35237164100029 -26.878137099385164, -83.20387834629659 -26.909272869073675, -83.09641045140367 -26.931806517013612 M-83.500864935704 -26.847001329696653 C-83.35590941121771 -26.877395306976826, -83.21095388673142 -26.907789284257, -83.09641045140367 -26.931806517013612 M-83.09641045140367 -26.931806517013612 C-83.01261202765868 -26.942251979640204, -82.9288136039137 -26.952697442266796, -82.68633422736167 -26.982922465033347 M-83.09641045140367 -26.931806517013612 C-82.96831897184902 -26.947773103289084, -82.84022749229436 -26.96373968956456, -82.68633422736167 -26.982922465033347 M-82.68633422736167 -26.982922465033347 C-82.58307135445467 -26.98719344904936, -82.47980848154768 -26.991464433065374, -82.2734375 -27 M-82.68633422736167 -26.982922465033347 C-82.57949482172931 -26.9873413755371, -82.47265541609697 -26.99176028604085, -82.2734375 -27 M-82.2734375 -27 C-82.2734375 -27, -82.2734375 -27, -82.2734375 -27 M-82.2734375 -27 C-82.2734375 -27, -82.2734375 -27, -82.2734375 -27" stroke="#9370DB" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="label" style="" transform="translate(-72.2734375, -12)"><rect></rect><foreignobject width="144.546875" height="24">
+<div data-xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;">
+<span class="nodeLabel">
+<p>
+Terminology science
+</p>
+</span>
+</div>
+</foreignobject></g></g><g class="node default" id="flowchart-C-3" transform="translate(322.7578125, 139)"><g class="basic label-container outer-path"><path d="M-85.2109375 -27 C-23.405474575818978 -27, 38.399988348362044 -27, 85.2109375 -27 C85.2109375 -27, 85.2109375 -27, 85.2109375 -27 C85.35185173225649 -26.99417174424211, 85.492765964513 -26.988343488484222, 85.62383422736166 -26.982922465033347 C85.7790786456311 -26.963571268476773, 85.93432306390055 -26.9442200719202, 86.03391045140367 -26.931806517013612 C86.1543576222872 -26.906551401085686, 86.2748047931707 -26.88129628515776, 86.438364935704 -26.847001329696653 C86.55730744325682 -26.81159061096309, 86.67624995080965 -26.776179892229532, 86.83443484602341 -26.729086208503173 C86.9823636277315 -26.671364218762836, 87.13029240943959 -26.6136422290225, 87.21941462326485 -26.578866633275286 C87.34672786218788 -26.51662698330424, 87.4740411011109 -26.45438733333319, 87.59067446518537 -26.397368756032446 C87.69481701029535 -26.335313268661988, 87.79895955540535 -26.27325778129153, 87.94567829061214 -26.185832391312644 C88.05837802934002 -26.10536632447864, 88.1710777680679 -26.02490025764464, 88.28200106344833 -25.94570254698197 C88.35704590377351 -25.88214280942648, 88.43209074409869 -25.818583071870986, 88.5973453581287 -25.678619553365657 C88.66025125278578 -25.615713658708575, 88.72315714744288 -25.552807764051494, 88.88955705336566 -25.386407858128706 C88.98211402538398 -25.277126047768306, 89.07467099740228 -25.167844237407905, 89.15664004698196 -25.07106356344834 C89.22705738384052 -24.972437946736598, 89.29747472069906 -24.87381233002485, 89.39676989131264 -24.734740790612136 C89.45552716336545 -24.636133364990464, 89.51428443541826 -24.537525939368788, 89.60830625603245 -24.37973696518537 C89.65247949848622 -24.289379153514865, 89.69665274094 -24.199021341844364, 89.78980413327528 -24.008477123264846 C89.83177598727106 -23.90091248012701, 89.87374784126685 -23.793347836989174, 89.94002370850318 -23.623497346023417 C89.98561681026723 -23.470352816771353, 90.03120991203129 -23.31720828751929, 90.05793882969665 -23.227427435703994 C90.08837691778213 -23.08226153714066, 90.1188150058676 -22.93709563857733, 90.14274401701361 -22.82297295140367 C90.15678879273904 -22.71029914175867, 90.17083356846447 -22.597625332113672, 90.19385996503335 -22.412896727361662 C90.19852906718378 -22.300008245423665, 90.2031981693342 -22.187119763485665, 90.2109375 -22 C90.2109375 -22, 90.2109375 -22, 90.2109375 -22 C90.2109375 -12.799005539518836, 90.2109375 -3.598011079037672, 90.2109375 22 C90.2109375 22, 90.2109375 22, 90.2109375 22 C90.20525390408588 22.137416679700593, 90.19957030817176 22.274833359401185, 90.19385996503335 22.412896727361662 C90.17957679586128 22.52748304158158, 90.16529362668919 22.642069355801496, 90.14274401701361 22.82297295140367 C90.12199992129827 22.9219060803816, 90.10125582558292 23.020839209359526, 90.05793882969665 23.227427435703994 C90.02417499503076 23.34083815718571, 89.99041116036489 23.454248878667432, 89.94002370850318 23.623497346023417 C89.88643911070123 23.760822900925763, 89.83285451289929 23.898148455828107, 89.78980413327528 24.008477123264846 C89.74424634258193 24.101667073626825, 89.69868855188857 24.194857023988806, 89.60830625603245 24.379736965185366 C89.54400839632508 24.48764269663301, 89.47971053661773 24.595548428080658, 89.39676989131264 24.734740790612133 C89.3398828592411 24.81441603638615, 89.28299582716956 24.894091282160165, 89.15664004698196 25.07106356344834 C89.05669107731758 25.18907308893735, 88.9567421076532 25.307082614426356, 88.88955705336566 25.386407858128706 C88.79273108190372 25.48323382959065, 88.69590511044177 25.58005980105259, 88.5973453581287 25.678619553365657 C88.4743652505917 25.782778391278143, 88.35138514305469 25.88693722919063, 88.28200106344833 25.94570254698197 C88.20451601886069 26.001025805463335, 88.12703097427305 26.056349063944698, 87.94567829061214 26.185832391312644 C87.83206459973125 26.253531456590178, 87.71845090885037 26.32123052186771, 87.59067446518537 26.397368756032446 C87.486484876268 26.448303942346936, 87.3822952873506 26.499239128661422, 87.21941462326485 26.578866633275286 C87.08118794698433 26.632802849730105, 86.9429612707038 26.686739066184924, 86.83443484602341 26.729086208503173 C86.6782239701542 26.77559220120785, 86.52201309428501 26.822098193912527, 86.438364935704 26.847001329696653 C86.31949113522248 26.871926544543395, 86.20061733474094 26.89685175939014, 86.03391045140367 26.931806517013612 C85.89391557232834 26.949256860491975, 85.75392069325301 26.96670720397034, 85.62383422736166 26.982922465033347 C85.47676967684295 26.98900509983621, 85.32970512632424 26.995087734639075, 85.2109375 27 C85.2109375 27, 85.2109375 27, 85.2109375 27 C46.51880946638057 27, 7.826681432761134 27, -85.2109375 27 C-85.2109375 27, -85.2109375 27, -85.2109375 27 C-85.34750665436637 26.994351457992995, -85.48407580873273 26.988702915985986, -85.62383422736166 26.982922465033347 C-85.78318422002283 26.96305950916254, -85.94253421268401 26.943196553291735, -86.03391045140367 26.931806517013612 C-86.17317162055078 26.902606520490075, -86.31243278969788 26.873406523966533, -86.438364935704 26.847001329696653 C-86.55008322198998 26.8137413548192, -86.66180150827594 26.780481379941747, -86.83443484602341 26.729086208503173 C-86.96031478672444 26.679967703221376, -87.08619472742545 26.63084919793958, -87.21941462326485 26.578866633275286 C-87.29724299738103 26.540818659601978, -87.37507137149721 26.502770685928667, -87.59067446518537 26.397368756032446 C-87.69905231662811 26.33278957387073, -87.80743016807085 26.26821039170902, -87.94567829061214 26.185832391312644 C-88.02537470239255 26.128930247003005, -88.10507111417296 26.072028102693363, -88.28200106344833 25.94570254698197 C-88.36488970742157 25.87549944661636, -88.44777835139482 25.805296346250746, -88.5973453581287 25.67861955336566 C-88.67304068580769 25.602924225686667, -88.74873601348669 25.527228898007678, -88.88955705336566 25.386407858128706 C-88.9685476871499 25.293143793053762, -89.04753832093411 25.19987972797882, -89.15664004698196 25.07106356344834 C-89.22885319304689 24.969922759449254, -89.30106633911181 24.868781955450167, -89.39676989131264 24.734740790612133 C-89.47343438289452 24.606081173047006, -89.55009887447642 24.477421555481875, -89.60830625603245 24.37973696518537 C-89.68021627920126 24.232642661716277, -89.75212630237007 24.085548358247184, -89.78980413327528 24.00847712326485 C-89.83757134625843 23.886060247928867, -89.88533855924159 23.763643372592885, -89.94002370850318 23.623497346023417 C-89.96375132416635 23.543797689925967, -89.98747893982953 23.46409803382852, -90.05793882969665 23.227427435703994 C-90.07782152658937 23.132602506089835, -90.0977042234821 23.03777757647568, -90.14274401701361 22.82297295140367 C-90.16075746903496 22.678460550224642, -90.1787709210563 22.533948149045614, -90.19385996503335 22.412896727361662 C-90.19949589226643 22.276632570109, -90.2051318194995 22.14036841285634, -90.2109375 22 C-90.2109375 22, -90.2109375 22, -90.2109375 22 C-90.2109375 12.065159465419024, -90.2109375 2.1303189308380475, -90.2109375 -22 C-90.2109375 -22, -90.2109375 -22, -90.2109375 -22 C-90.20648030288483 -22.107765090550377, -90.20202310576967 -22.215530181100753, -90.19385996503335 -22.41289672736166 C-90.1750330430145 -22.56393516821866, -90.15620612099562 -22.71497360907566, -90.14274401701361 -22.82297295140367 C-90.11279629294215 -22.965800196746844, -90.08284856887067 -23.108627442090018, -90.05793882969665 -23.227427435703994 C-90.02664561147014 -23.332539502851372, -89.99535239324364 -23.43765156999875, -89.94002370850318 -23.623497346023417 C-89.90122524354265 -23.72292929006368, -89.86242677858213 -23.82236123410394, -89.78980413327528 -24.008477123264846 C-89.72093501177999 -24.149351162939364, -89.6520658902847 -24.29022520261388, -89.60830625603245 -24.379736965185366 C-89.53160718073316 -24.508454621716943, -89.45490810543387 -24.637172278248517, -89.39676989131264 -24.734740790612133 C-89.31347495940035 -24.851402601400494, -89.23018002748806 -24.96806441218886, -89.15664004698196 -25.07106356344834 C-89.07023681430627 -25.173079667496378, -88.98383358163056 -25.275095771544418, -88.88955705336566 -25.386407858128706 C-88.79285270554446 -25.483112205949904, -88.69614835772326 -25.579816553771103, -88.5973453581287 -25.678619553365657 C-88.48956454637289 -25.769905244414282, -88.38178373461707 -25.861190935462908, -88.28200106344833 -25.945702546981966 C-88.17364059236841 -26.0230704362646, -88.0652801212885 -26.100438325547234, -87.94567829061214 -26.185832391312644 C-87.84082814986502 -26.248309514164323, -87.7359780091179 -26.310786637016005, -87.59067446518537 -26.397368756032446 C-87.45313700081743 -26.464606725253706, -87.31559953644951 -26.53184469447497, -87.21941462326485 -26.578866633275286 C-87.12345468621191 -26.616310316905317, -87.02749474915896 -26.653754000535347, -86.83443484602341 -26.729086208503173 C-86.69376496931011 -26.770965445296355, -86.5530950925968 -26.812844682089537, -86.438364935704 -26.847001329696653 C-86.32491371661925 -26.87078954878999, -86.21146249753451 -26.89457776788333, -86.03391045140367 -26.931806517013612 C-85.89873202303892 -26.948656490537008, -85.76355359467416 -26.965506464060404, -85.62383422736167 -26.982922465033347 C-85.52326234024687 -26.987082149053705, -85.42269045313208 -26.991241833074067, -85.2109375 -27 C-85.2109375 -27, -85.2109375 -27, -85.2109375 -27" stroke="none" stroke-width="0" fill="#ECECFF" style=""></path><path d="M-85.2109375 -27 C-38.20869157605761 -27, 8.793554347884779 -27, 85.2109375 -27 M-85.2109375 -27 C-18.376052766477216 -27, 48.45883196704557 -27, 85.2109375 -27 M85.2109375 -27 C85.2109375 -27, 85.2109375 -27, 85.2109375 -27 M85.2109375 -27 C85.2109375 -27, 85.2109375 -27, 85.2109375 -27 M85.2109375 -27 C85.32947478484279 -26.995097261633216, 85.44801206968559 -26.990194523266435, 85.62383422736166 -26.982922465033347 M85.2109375 -27 C85.32248357517255 -26.995386420204092, 85.43402965034512 -26.990772840408184, 85.62383422736166 -26.982922465033347 M85.62383422736166 -26.982922465033347 C85.72638588876393 -26.970139413770568, 85.82893755016619 -26.957356362507788, 86.03391045140367 -26.931806517013612 M85.62383422736166 -26.982922465033347 C85.74898350135474 -26.967322624298657, 85.87413277534783 -26.95172278356397, 86.03391045140367 -26.931806517013612 M86.03391045140367 -26.931806517013612 C86.1585483839293 -26.90567269077376, 86.28318631645493 -26.879538864533906, 86.438364935704 -26.847001329696653 M86.03391045140367 -26.931806517013612 C86.19482770702268 -26.898065716663954, 86.3557449626417 -26.864324916314295, 86.438364935704 -26.847001329696653 M86.438364935704 -26.847001329696653 C86.52584572075686 -26.820957171574946, 86.61332650580972 -26.79491301345324, 86.83443484602341 -26.729086208503173 M86.438364935704 -26.847001329696653 C86.56341521523511 -26.809772248461226, 86.68846549476622 -26.7725431672258, 86.83443484602341 -26.729086208503173 M86.83443484602341 -26.729086208503173 C86.91561526897331 -26.697409509171752, 86.99679569192321 -26.665732809840335, 87.21941462326485 -26.578866633275286 M86.83443484602341 -26.729086208503173 C86.96470935681958 -26.678252936649134, 87.09498386761575 -26.627419664795095, 87.21941462326485 -26.578866633275286 M87.21941462326485 -26.578866633275286 C87.3338808493028 -26.52290750520365, 87.44834707534073 -26.466948377132013, 87.59067446518537 -26.397368756032446 M87.21941462326485 -26.578866633275286 C87.3491041639395 -26.515465280165607, 87.47879370461413 -26.452063927055928, 87.59067446518537 -26.397368756032446 M87.59067446518537 -26.397368756032446 C87.66441710181952 -26.35342768227165, 87.73815973845367 -26.309486608510856, 87.94567829061214 -26.185832391312644 M87.59067446518537 -26.397368756032446 C87.67799107474553 -26.34533935002869, 87.7653076843057 -26.293309944024937, 87.94567829061214 -26.185832391312644 M87.94567829061214 -26.185832391312644 C88.0466689364137 -26.113726456140082, 88.14765958221527 -26.041620520967516, 88.28200106344833 -25.94570254698197 M87.94567829061214 -26.185832391312644 C88.01305159308181 -26.13772877793656, 88.08042489555147 -26.089625164560474, 88.28200106344833 -25.94570254698197 M88.28200106344833 -25.94570254698197 C88.38096590617985 -25.861883600816185, 88.47993074891137 -25.7780646546504, 88.5973453581287 -25.678619553365657 M88.28200106344833 -25.94570254698197 C88.36517217788086 -25.875260206341054, 88.44834329231338 -25.804817865700137, 88.5973453581287 -25.678619553365657 M88.5973453581287 -25.678619553365657 C88.67479515961071 -25.601169751883653, 88.75224496109271 -25.52371995040165, 88.88955705336566 -25.386407858128706 M88.5973453581287 -25.678619553365657 C88.65802684709308 -25.617938064401272, 88.71870833605747 -25.55725657543689, 88.88955705336566 -25.386407858128706 M88.88955705336566 -25.386407858128706 C88.9609272267485 -25.302141253647854, 89.03229740013134 -25.217874649167005, 89.15664004698196 -25.07106356344834 M88.88955705336566 -25.386407858128706 C88.98684891365374 -25.27153557575209, 89.08414077394181 -25.156663293375473, 89.15664004698196 -25.07106356344834 M89.15664004698196 -25.07106356344834 C89.25190454211989 -24.937637336288052, 89.34716903725783 -24.804211109127763, 89.39676989131264 -24.734740790612136 M89.15664004698196 -25.07106356344834 C89.2163404065558 -24.987448007343033, 89.27604076612964 -24.903832451237726, 89.39676989131264 -24.734740790612136 M89.39676989131264 -24.734740790612136 C89.4564609586194 -24.634566254353206, 89.51615202592616 -24.53439171809428, 89.60830625603245 -24.37973696518537 M89.39676989131264 -24.734740790612136 C89.44557907806535 -24.652828406251505, 89.49438826481806 -24.570916021890874, 89.60830625603245 -24.37973696518537 M89.60830625603245 -24.37973696518537 C89.67811979700544 -24.236931084591696, 89.74793333797844 -24.094125203998022, 89.78980413327528 -24.008477123264846 M89.60830625603245 -24.37973696518537 C89.65841078384325 -24.27724651539542, 89.70851531165404 -24.17475606560547, 89.78980413327528 -24.008477123264846 M89.78980413327528 -24.008477123264846 C89.84586648723655 -23.864801623537907, 89.9019288411978 -23.721126123810972, 89.94002370850318 -23.623497346023417 M89.78980413327528 -24.008477123264846 C89.82947496515365 -23.906809494419903, 89.869145797032 -23.805141865574956, 89.94002370850318 -23.623497346023417 M89.94002370850318 -23.623497346023417 C89.98362901998931 -23.477029686617612, 90.02723433147543 -23.330562027211805, 90.05793882969665 -23.227427435703994 M89.94002370850318 -23.623497346023417 C89.98145079682892 -23.484346209240464, 90.02287788515466 -23.345195072457514, 90.05793882969665 -23.227427435703994 M90.05793882969665 -23.227427435703994 C90.07784547397681 -23.13248829576216, 90.09775211825695 -23.037549155820322, 90.14274401701361 -22.82297295140367 M90.05793882969665 -23.227427435703994 C90.08208150340202 -23.112285745059022, 90.1062241771074 -22.99714405441405, 90.14274401701361 -22.82297295140367 M90.14274401701361 -22.82297295140367 C90.15480383276544 -22.726223426104035, 90.16686364851726 -22.6294739008044, 90.19385996503335 -22.412896727361662 M90.14274401701361 -22.82297295140367 C90.15670826843989 -22.71094514563456, 90.17067251986616 -22.59891733986545, 90.19385996503335 -22.412896727361662 M90.19385996503335 -22.412896727361662 C90.1988576843832 -22.29206301407397, 90.20385540373303 -22.17122930078628, 90.2109375 -22 M90.19385996503335 -22.412896727361662 C90.19877064886602 -22.294167338865414, 90.20368133269868 -22.17543795036916, 90.2109375 -22 M90.2109375 -22 C90.2109375 -22, 90.2109375 -22, 90.2109375 -22 M90.2109375 -22 C90.2109375 -22, 90.2109375 -22, 90.2109375 -22 M90.2109375 -22 C90.2109375 -8.638417596181123, 90.2109375 4.723164807637755, 90.2109375 22 M90.2109375 -22 C90.2109375 -5.784046005491703, 90.2109375 10.431907989016594, 90.2109375 22 M90.2109375 22 C90.2109375 22, 90.2109375 22, 90.2109375 22 M90.2109375 22 C90.2109375 22, 90.2109375 22, 90.2109375 22 M90.2109375 22 C90.2059410618123 22.120802737643015, 90.20094462362461 22.241605475286025, 90.19385996503335 22.412896727361662 M90.2109375 22 C90.20435016293024 22.15926712628291, 90.19776282586048 22.31853425256582, 90.19385996503335 22.412896727361662 M90.19385996503335 22.412896727361662 C90.1831727870209 22.498634305843424, 90.17248560900845 22.584371884325186, 90.14274401701361 22.82297295140367 M90.19385996503335 22.412896727361662 C90.17781883565097 22.541586226849347, 90.16177770626858 22.67027572633703, 90.14274401701361 22.82297295140367 M90.14274401701361 22.82297295140367 C90.11001581804435 22.979060889594518, 90.07728761907508 23.135148827785365, 90.05793882969665 23.227427435703994 M90.14274401701361 22.82297295140367 C90.11536766386469 22.953536766485986, 90.08799131071576 23.084100581568304, 90.05793882969665 23.227427435703994 M90.05793882969665 23.227427435703994 C90.01944717365576 23.356718629249432, 89.98095551761489 23.486009822794866, 89.94002370850318 23.623497346023417 M90.05793882969665 23.227427435703994 C90.02369119938632 23.342463198109833, 89.98944356907597 23.457498960515675, 89.94002370850318 23.623497346023417 M89.94002370850318 23.623497346023417 C89.88790572704286 23.75706428536821, 89.83578774558255 23.890631224713, 89.78980413327528 24.008477123264846 M89.94002370850318 23.623497346023417 C89.89712394422139 23.733440019419067, 89.85422417993959 23.843382692814714, 89.78980413327528 24.008477123264846 M89.78980413327528 24.008477123264846 C89.72171233889088 24.147761114919554, 89.65362054450648 24.28704510657426, 89.60830625603245 24.379736965185366 M89.78980413327528 24.008477123264846 C89.75144185276045 24.086948422301543, 89.71307957224562 24.16541972133824, 89.60830625603245 24.379736965185366 M89.60830625603245 24.379736965185366 C89.52442797299537 24.520502886864293, 89.44054968995829 24.66126880854322, 89.39676989131264 24.734740790612133 M89.60830625603245 24.379736965185366 C89.53362975413002 24.505060305595258, 89.45895325222759 24.630383646005154, 89.39676989131264 24.734740790612133 M89.39676989131264 24.734740790612133 C89.3435624341084 24.809262471131984, 89.29035497690417 24.883784151651838, 89.15664004698196 25.07106356344834 M89.39676989131264 24.734740790612133 C89.33331479735699 24.82361517942137, 89.26985970340134 24.91248956823061, 89.15664004698196 25.07106356344834 M89.15664004698196 25.07106356344834 C89.0681339843682 25.17556247411268, 88.97962792175443 25.28006138477702, 88.88955705336566 25.386407858128706 M89.15664004698196 25.07106356344834 C89.07799971892584 25.16391402333167, 88.99935939086971 25.256764483215, 88.88955705336566 25.386407858128706 M88.88955705336566 25.386407858128706 C88.7786988230095 25.497266088484864, 88.66784059265335 25.60812431884102, 88.5973453581287 25.678619553365657 M88.88955705336566 25.386407858128706 C88.77884333373659 25.497121577757785, 88.6681296141075 25.60783529738686, 88.5973453581287 25.678619553365657 M88.5973453581287 25.678619553365657 C88.51275735359717 25.750261938705822, 88.42816934906563 25.821904324045985, 88.28200106344833 25.94570254698197 M88.5973453581287 25.678619553365657 C88.52570823797998 25.739293099157134, 88.45407111783128 25.79996664494861, 88.28200106344833 25.94570254698197 M88.28200106344833 25.94570254698197 C88.15365481941048 26.037340003884857, 88.02530857537262 26.128977460787745, 87.94567829061214 26.185832391312644 M88.28200106344833 25.94570254698197 C88.20947501862014 25.99748514768916, 88.13694897379196 26.049267748396357, 87.94567829061214 26.185832391312644 M87.94567829061214 26.185832391312644 C87.84687846608807 26.244704308226922, 87.748078641564 26.3035762251412, 87.59067446518537 26.397368756032446 M87.94567829061214 26.185832391312644 C87.83841710370163 26.249746185839513, 87.73115591679114 26.313659980366378, 87.59067446518537 26.397368756032446 M87.59067446518537 26.397368756032446 C87.4488911252937 26.466682407316732, 87.30710778540204 26.535996058601018, 87.21941462326485 26.578866633275286 M87.59067446518537 26.397368756032446 C87.47313357372902 26.454830996435835, 87.35559268227264 26.512293236839223, 87.21941462326485 26.578866633275286 M87.21941462326485 26.578866633275286 C87.1377489238643 26.610732688065344, 87.05608322446373 26.6425987428554, 86.83443484602341 26.729086208503173 M87.21941462326485 26.578866633275286 C87.09260869005834 26.628346461953953, 86.96580275685183 26.67782629063262, 86.83443484602341 26.729086208503173 M86.83443484602341 26.729086208503173 C86.72436945113986 26.76185409628954, 86.6143040562563 26.794621984075903, 86.438364935704 26.847001329696653 M86.83443484602341 26.729086208503173 C86.68746942885942 26.772839708894473, 86.54050401169543 26.81659320928577, 86.438364935704 26.847001329696653 M86.438364935704 26.847001329696653 C86.28129730865304 26.87993494781818, 86.12422968160207 26.91286856593971, 86.03391045140367 26.931806517013612 M86.438364935704 26.847001329696653 C86.31072321705744 26.87376498365392, 86.1830814984109 26.90052863761119, 86.03391045140367 26.931806517013612 M86.03391045140367 26.931806517013612 C85.88676948419017 26.950147619449456, 85.73962851697665 26.968488721885304, 85.62383422736166 26.982922465033347 M86.03391045140367 26.931806517013612 C85.88889062937596 26.94988321897778, 85.74387080734824 26.967959920941954, 85.62383422736166 26.982922465033347 M85.62383422736166 26.982922465033347 C85.47717063717813 26.988988515994077, 85.3305070469946 26.995054566954806, 85.2109375 27 M85.62383422736166 26.982922465033347 C85.50801600530347 26.987712742131478, 85.3921977832453 26.992503019229613, 85.2109375 27 M85.2109375 27 C85.2109375 27, 85.2109375 27, 85.2109375 27 M85.2109375 27 C85.2109375 27, 85.2109375 27, 85.2109375 27 M85.2109375 27 C44.346864989068834 27, 3.482792478137668 27, -85.2109375 27 M85.2109375 27 C19.742590485549087 27, -45.725756528901826 27, -85.2109375 27 M-85.2109375 27 C-85.2109375 27, -85.2109375 27, -85.2109375 27 M-85.2109375 27 C-85.2109375 27, -85.2109375 27, -85.2109375 27 M-85.2109375 27 C-85.35702420482055 26.993957809194377, -85.50311090964108 26.987915618388758, -85.62383422736166 26.982922465033347 M-85.2109375 27 C-85.36519147391274 26.993620008446005, -85.51944544782548 26.98724001689201, -85.62383422736166 26.982922465033347 M-85.62383422736166 26.982922465033347 C-85.77636310223643 26.963909760607915, -85.9288919771112 26.944897056182484, -86.03391045140367 26.931806517013612 M-85.62383422736166 26.982922465033347 C-85.73675059809425 26.968847454099887, -85.84966696882684 26.954772443166423, -86.03391045140367 26.931806517013612 M-86.03391045140367 26.931806517013612 C-86.1177871929367 26.914219413758843, -86.20166393446974 26.89663231050407, -86.438364935704 26.847001329696653 M-86.03391045140367 26.931806517013612 C-86.14977915459902 26.90751140480673, -86.26564785779435 26.883216292599844, -86.438364935704 26.847001329696653 M-86.438364935704 26.847001329696653 C-86.5619093810294 26.81022055472797, -86.68545382635477 26.77343977975929, -86.83443484602341 26.729086208503173 M-86.438364935704 26.847001329696653 C-86.55683828892114 26.811730284260427, -86.6753116421383 26.776459238824202, -86.83443484602341 26.729086208503173 M-86.83443484602341 26.729086208503173 C-86.93785844749465 26.688730193979836, -87.04128204896587 26.6483741794565, -87.21941462326485 26.578866633275286 M-86.83443484602341 26.729086208503173 C-86.95431950037619 26.682307071213785, -87.07420415472895 26.635527933924397, -87.21941462326485 26.578866633275286 M-87.21941462326485 26.578866633275286 C-87.35162755058548 26.514231671603635, -87.4838404779061 26.449596709931985, -87.59067446518537 26.397368756032446 M-87.21941462326485 26.578866633275286 C-87.29665096299301 26.54110808757815, -87.37388730272117 26.50334954188101, -87.59067446518537 26.397368756032446 M-87.59067446518537 26.397368756032446 C-87.69963085194073 26.33244484165061, -87.80858723869608 26.267520927268773, -87.94567829061214 26.185832391312644 M-87.59067446518537 26.397368756032446 C-87.68442995878362 26.341502607929833, -87.77818545238188 26.285636459827224, -87.94567829061214 26.185832391312644 M-87.94567829061214 26.185832391312644 C-88.07924724377656 26.09046599176644, -88.21281619694099 25.99509959222023, -88.28200106344833 25.94570254698197 M-87.94567829061214 26.185832391312644 C-88.05375299741364 26.10866853380315, -88.16182770421516 26.03150467629366, -88.28200106344833 25.94570254698197 M-88.28200106344833 25.94570254698197 C-88.39803183989777 25.84742949226522, -88.51406261634719 25.74915643754847, -88.5973453581287 25.67861955336566 M-88.28200106344833 25.94570254698197 C-88.35663751383447 25.882488698060964, -88.43127396422062 25.819274849139955, -88.5973453581287 25.67861955336566 M-88.5973453581287 25.67861955336566 C-88.67236643130381 25.603598480190552, -88.74738750447892 25.528577407015444, -88.88955705336566 25.386407858128706 M-88.5973453581287 25.67861955336566 C-88.69235508234117 25.583609829153197, -88.78736480655363 25.488600104940737, -88.88955705336566 25.386407858128706 M-88.88955705336566 25.386407858128706 C-88.98018307262271 25.279405919385436, -89.07080909187974 25.17240398064217, -89.15664004698196 25.07106356344834 M-88.88955705336566 25.386407858128706 C-88.96127215744495 25.301733994744122, -89.03298726152424 25.217060131359542, -89.15664004698196 25.07106356344834 M-89.15664004698196 25.07106356344834 C-89.2179811590526 24.985149990489685, -89.27932227112325 24.899236417531032, -89.39676989131264 24.734740790612133 M-89.15664004698196 25.07106356344834 C-89.23544737298563 24.96068703580248, -89.3142546989893 24.85031050815662, -89.39676989131264 24.734740790612133 M-89.39676989131264 24.734740790612133 C-89.44228151514122 24.658362430882224, -89.48779313896978 24.581984071152316, -89.60830625603245 24.37973696518537 M-89.39676989131264 24.734740790612133 C-89.4582832697654 24.631508021652625, -89.51979664821816 24.52827525269312, -89.60830625603245 24.37973696518537 M-89.60830625603245 24.37973696518537 C-89.66989515516222 24.253754858384287, -89.73148405429198 24.12777275158321, -89.78980413327528 24.00847712326485 M-89.60830625603245 24.37973696518537 C-89.67976655966315 24.23356257773492, -89.75122686329387 24.087388190284468, -89.78980413327528 24.00847712326485 M-89.78980413327528 24.00847712326485 C-89.82341048469887 23.92235142582945, -89.85701683612247 23.83622572839405, -89.94002370850318 23.623497346023417 M-89.78980413327528 24.00847712326485 C-89.84179222452802 23.87524306399313, -89.89378031578076 23.742009004721407, -89.94002370850318 23.623497346023417 M-89.94002370850318 23.623497346023417 C-89.9861945219035 23.468412317591497, -90.03236533530384 23.313327289159577, -90.05793882969665 23.227427435703994 M-89.94002370850318 23.623497346023417 C-89.97589528105212 23.503006857791938, -90.01176685360106 23.382516369560456, -90.05793882969665 23.227427435703994 M-90.05793882969665 23.227427435703994 C-90.0874373258933 23.086742656337126, -90.11693582208996 22.94605787697026, -90.14274401701361 22.82297295140367 M-90.05793882969665 23.227427435703994 C-90.07975142504252 23.123398398318713, -90.10156402038838 23.019369360933432, -90.14274401701361 22.82297295140367 M-90.14274401701361 22.82297295140367 C-90.1589129161244 22.6932584229417, -90.17508181523519 22.56354389447973, -90.19385996503335 22.412896727361662 M-90.14274401701361 22.82297295140367 C-90.15975458706424 22.686506142014395, -90.17676515711486 22.550039332625115, -90.19385996503335 22.412896727361662 M-90.19385996503335 22.412896727361662 C-90.1983154460164 22.305173129060528, -90.20277092699943 22.197449530759396, -90.2109375 22 M-90.19385996503335 22.412896727361662 C-90.19852273544582 22.300161332733374, -90.20318550585827 22.187425938105083, -90.2109375 22 M-90.2109375 22 C-90.2109375 22, -90.2109375 22, -90.2109375 22 M-90.2109375 22 C-90.2109375 22, -90.2109375 22, -90.2109375 22 M-90.2109375 22 C-90.2109375 7.987604736019547, -90.2109375 -6.024790527960906, -90.2109375 -22 M-90.2109375 22 C-90.2109375 10.382701288942638, -90.2109375 -1.2345974221147245, -90.2109375 -22 M-90.2109375 -22 C-90.2109375 -22, -90.2109375 -22, -90.2109375 -22 M-90.2109375 -22 C-90.2109375 -22, -90.2109375 -22, -90.2109375 -22 M-90.2109375 -22 C-90.20715828808709 -22.09137291968051, -90.20337907617417 -22.182745839361015, -90.19385996503335 -22.41289672736166 M-90.2109375 -22 C-90.2053100482996 -22.1360592377661, -90.19968259659917 -22.2721184755322, -90.19385996503335 -22.41289672736166 M-90.19385996503335 -22.41289672736166 C-90.17611031497793 -22.555292784850135, -90.1583606649225 -22.69768884233861, -90.14274401701361 -22.82297295140367 M-90.19385996503335 -22.41289672736166 C-90.17844253092314 -22.536582649451823, -90.16302509681292 -22.66026857154199, -90.14274401701361 -22.82297295140367 M-90.14274401701361 -22.82297295140367 C-90.1140794080048 -22.959680740409556, -90.08541479899598 -23.096388529415446, -90.05793882969665 -23.227427435703994 M-90.14274401701361 -22.82297295140367 C-90.113913782871 -22.96047064289308, -90.08508354872838 -23.097968334382486, -90.05793882969665 -23.227427435703994 M-90.05793882969665 -23.227427435703994 C-90.0273073582883 -23.330316734471307, -89.99667588687994 -23.43320603323862, -89.94002370850318 -23.623497346023417 M-90.05793882969665 -23.227427435703994 C-90.02325544245603 -23.343926879837422, -89.98857205521541 -23.460426323970847, -89.94002370850318 -23.623497346023417 M-89.94002370850318 -23.623497346023417 C-89.89669898927325 -23.73452908561448, -89.85337427004333 -23.845560825205542, -89.78980413327528 -24.008477123264846 M-89.94002370850318 -23.623497346023417 C-89.88172962027377 -23.772892290503854, -89.82343553204437 -23.922287234984296, -89.78980413327528 -24.008477123264846 M-89.78980413327528 -24.008477123264846 C-89.74153426048007 -24.10721472623692, -89.69326438768485 -24.20595232920899, -89.60830625603245 -24.379736965185366 M-89.78980413327528 -24.008477123264846 C-89.72403047499277 -24.14301929173235, -89.65825681671026 -24.277561460199852, -89.60830625603245 -24.379736965185366 M-89.60830625603245 -24.379736965185366 C-89.53722311555222 -24.49902986703349, -89.466139975072 -24.61832276888161, -89.39676989131264 -24.734740790612133 M-89.60830625603245 -24.379736965185366 C-89.5308612211516 -24.509706503422585, -89.45341618627074 -24.639676041659804, -89.39676989131264 -24.734740790612133 M-89.39676989131264 -24.734740790612133 C-89.31478784459676 -24.849563791272992, -89.23280579788087 -24.96438679193385, -89.15664004698196 -25.07106356344834 M-89.39676989131264 -24.734740790612133 C-89.31000901468356 -24.85625695901231, -89.22324813805447 -24.977773127412487, -89.15664004698196 -25.07106356344834 M-89.15664004698196 -25.07106356344834 C-89.07613818895217 -25.166111927618374, -88.99563633092238 -25.261160291788403, -88.88955705336566 -25.386407858128706 M-89.15664004698196 -25.07106356344834 C-89.08462379454562 -25.15609299202622, -89.01260754210927 -25.2411224206041, -88.88955705336566 -25.386407858128706 M-88.88955705336566 -25.386407858128706 C-88.79312887569051 -25.482836035803857, -88.69670069801536 -25.57926421347901, -88.5973453581287 -25.678619553365657 M-88.88955705336566 -25.386407858128706 C-88.81593625051764 -25.460028660976736, -88.7423154476696 -25.533649463824766, -88.5973453581287 -25.678619553365657 M-88.5973453581287 -25.678619553365657 C-88.50117375678616 -25.76007274475279, -88.40500215544363 -25.84152593613992, -88.28200106344833 -25.945702546981966 M-88.5973453581287 -25.678619553365657 C-88.5215457390747 -25.74281855589539, -88.44574612002067 -25.807017558425123, -88.28200106344833 -25.945702546981966 M-88.28200106344833 -25.945702546981966 C-88.19035044118955 -26.011139833521373, -88.09869981893078 -26.07657712006078, -87.94567829061214 -26.185832391312644 M-88.28200106344833 -25.945702546981966 C-88.17452772959908 -26.022437032456406, -88.0670543957498 -26.09917151793084, -87.94567829061214 -26.185832391312644 M-87.94567829061214 -26.185832391312644 C-87.83211125242342 -26.253503657619582, -87.7185442142347 -26.32117492392652, -87.59067446518537 -26.397368756032446 M-87.94567829061214 -26.185832391312644 C-87.83880840001002 -26.24951302384892, -87.73193850940791 -26.31319365638519, -87.59067446518537 -26.397368756032446 M-87.59067446518537 -26.397368756032446 C-87.46478209181758 -26.458913787159755, -87.33888971844978 -26.520458818287064, -87.21941462326485 -26.578866633275286 M-87.59067446518537 -26.397368756032446 C-87.47786130812837 -26.452519747922626, -87.36504815107138 -26.50767073981281, -87.21941462326485 -26.578866633275286 M-87.21941462326485 -26.578866633275286 C-87.13314469966575 -26.612529261922585, -87.04687477606666 -26.646191890569888, -86.83443484602341 -26.729086208503173 M-87.21941462326485 -26.578866633275286 C-87.07240178251213 -26.63623122174578, -86.92538894175941 -26.69359581021628, -86.83443484602341 -26.729086208503173 M-86.83443484602341 -26.729086208503173 C-86.67763601078343 -26.7757672442966, -86.52083717554345 -26.822448280090022, -86.438364935704 -26.847001329696653 M-86.83443484602341 -26.729086208503173 C-86.71393863355564 -26.764959485231095, -86.59344242108789 -26.80083276195902, -86.438364935704 -26.847001329696653 M-86.438364935704 -26.847001329696653 C-86.32133857108319 -26.87153917797854, -86.20431220646238 -26.89607702626043, -86.03391045140367 -26.931806517013612 M-86.438364935704 -26.847001329696653 C-86.35671229842187 -26.864122087330514, -86.27505966113974 -26.88124284496438, -86.03391045140367 -26.931806517013612 M-86.03391045140367 -26.931806517013612 C-85.92649989673514 -26.94519522869041, -85.8190893420666 -26.958583940367205, -85.62383422736167 -26.982922465033347 M-86.03391045140367 -26.931806517013612 C-85.89864543229223 -26.948667284062328, -85.7633804131808 -26.965528051111043, -85.62383422736167 -26.982922465033347 M-85.62383422736167 -26.982922465033347 C-85.48622057917338 -26.988614207624384, -85.34860693098508 -26.99430595021542, -85.2109375 -27 M-85.62383422736167 -26.982922465033347 C-85.49202027124203 -26.988374330586048, -85.36020631512237 -26.99382619613875, -85.2109375 -27 M-85.2109375 -27 C-85.2109375 -27, -85.2109375 -27, -85.2109375 -27 M-85.2109375 -27 C-85.2109375 -27, -85.2109375 -27, -85.2109375 -27" stroke="#9370DB" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="label" style="" transform="translate(-75.2109375, -12)"><rect></rect><foreignobject width="150.421875" height="24">
+<div data-xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;">
+<span class="nodeLabel">
+<p>
+Information retrieval
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+
+<aside><div>
+<div class="right-align">
+<p><span class="citation" data-cites="nomoto2022">Nomoto (<a href="#/references" role="doc-biblioref" onclick="">2022</a>)</span></p>
+</div>
+</div></aside></section>
+<section id="author-assigned-keywords" class="slide level2">
+<h2>Author-assigned keywords</h2>
+<div class="subtitle">
+<p><strong>Author-assigned keywords are useful…</strong></p>
+</div>
+<p>Since they are chosen by field researchers, they are often highly relevant to the topic and therefore used as a reference to evaluate automatically extracted/generated keywords <span class="citation" data-cites="nomoto2022">(see for example <a href="#/references" role="doc-biblioref" onclick="">Nomoto 2022</a>)</span>.</p>
+<div class="spacer" style="height: 0.3em;">
+
+</div>
+<div class="subtitle">
+<p><strong>However…</strong></p>
+</div>
+<p>They can introduce subjective biases into the keyword selection process, leading to potential inconsistencies across publications. Unstandardized keyword assignment practices can contribute to inconsistencies in field terminology and paper retrieval <span class="citation" data-cites="asar2025">(<a href="#/references" role="doc-biblioref" onclick="">Asar et al. 2025</a>)</span>.</p>
+</section>
+<section id="keyword-generation" class="slide level2">
+<h2>Keyword generation</h2>
+<div class="subtitle">
+<p><strong>Keyword generation via LLMs</strong></p>
+</div>
+<p>Commercial (e.g.&nbsp;ChatGPT, Claude) and open-weight (e.g.&nbsp;LLama, Gemma) LLMs use a <em>decoder-only</em> approach (the encoder block is absent).</p>
+<div class="spacer" style="height: 0.2em;">
+
+</div>
+<p><strong>Input:</strong> prompt<br>
+<strong>Output:</strong> responses generated by predicting the next most probable token one at a time (Next Token Prediction)</p>
+<p><span class="citation" data-cites="smith2024">Smith (<a href="#/references" role="doc-biblioref" onclick="">2024</a>)</span></p>
+</section>
+<section id="keyword-generation-1" class="slide level2">
+<h2>Keyword generation</h2>
+<div class="subtitle">
+<p><strong>Prompting-based approach</strong></p>
+</div>
+<p>When using LLMs, we shift from the evaluation of candidate keywords to the evaluation of <strong>prompt</strong> <span class="citation" data-cites="kang2025">(<a href="#/references" role="doc-biblioref" onclick="">Kang and Shin 2025</a>)</span>.</p>
+<p>“LLMs trained on large-scale, diverse corpora exhibit better generalization and may function with minimal dependence on the full text, particularly when guided by well-structured prompts.” <span class="citation" data-cites="asar2025">(<a href="#/references" role="doc-biblioref" onclick="">Asar et al. 2025</a>)</span></p>
+</section>
+<section id="section-4" class="slide level2">
+<h2></h2>
+<p><img data-src="images/promptingstrategies_ab_kang2025.png"> <img data-src="images/promptingstrategies_cd_kang2025.png"></p>
+<div class="dida">
+<p>Source: <span class="citation" data-cites="kang2025">Kang and Shin (<a href="#/references" role="doc-biblioref" onclick="">2025</a>)</span></p>
+</div>
+</section>
+<section id="keyword-generation-2" class="slide level2">
+<h2>Keyword generation</h2>
+<div class="subtitle">
+<p><strong>Selecting words</strong></p>
+</div>
+<p>Prompts instructing the extraction of ‘keyphrase’ performed better than those instructing the extraction of ‘keyword’. <br></p>
+<p>However, with larger LLMs, using ‘keyword’ instead of ‘keyphrase’ may lead to a better performance, as ‘keyphrase’ might induce the generation of excessively long keyphrases <span class="citation" data-cites="kang2025">(<a href="#/references" role="doc-biblioref" onclick="">Kang and Shin 2025</a>)</span>.</p>
+</section>
+<section id="keyword-generation-3" class="slide level2">
+<h2>Keyword generation</h2>
+<div class="subtitle">
+<p><strong>Assigning roles</strong></p>
+</div>
+<p>“Assigning the task related role ‘keyphrase extractor’ resulted in better performance overall, especially with the simplest form, <em>You are a keyphrase extractor.</em>” <span class="citation" data-cites="kang2025">(<a href="#/references" role="doc-biblioref" onclick="">Kang and Shin 2025</a>)</span></p>
+</section>
+<section id="keyword-generation-4" class="slide level2">
+<h2>Keyword generation</h2>
+<div class="subtitle">
+<p><strong>LLMs are useful…</strong></p>
+</div>
+<ul>
+<li>they have deep contextual awareness</li>
+<li>they can process diverse texts</li>
+<li>they consistently outperform <a href="images/tablellms_mansour2025.png" data-preview-image="image.png">alternative methods</a> <span class="citation" data-cites="mansour2025">(<a href="#/references" role="doc-biblioref" onclick="">Mansour et al. 2025</a>)</span></li>
+</ul>
+</section>
+<section id="keyword-generation-5" class="slide level2">
+<h2>Keyword generation</h2>
+<div class="subtitle">
+<p><strong>However…</strong></p>
+</div>
+<ul>
+<li>their resource intensity needs to be considered <span class="citation" data-cites="mansour2025">(<a href="#/references" role="doc-biblioref" onclick="">Mansour et al. 2025</a>)</span></li>
+<li>even minor variations in input may produce inconsistencies in keyword outputs</li>
+<li>they may inherit biases from training data <span class="citation" data-cites="asar2025">(<a href="#/references" role="doc-biblioref" onclick="">Asar et al. 2025</a>)</span></li>
+<li>their internal functioning is not completely reproducible and eXplainable <span class="citation" data-cites="boselli2025 teitelbaum2025">(<a href="#/references" role="doc-biblioref" onclick="">Boselli et al. 2025</a>; <a href="#/references" role="doc-biblioref" onclick="">Teitelbaum and Simchon 2025</a>)</span></li>
+</ul>
+</section>
+<section id="keyword-extraction" class="slide level2">
+<h2>Keyword extraction</h2>
+<div class="subtitle">
+<p><strong>Keyword extraction via neural network tools</strong></p>
+</div>
+<p>Keyword extraction tools based on neural network architectures (e.g.&nbsp;KeyBERT) use an <em>encoder-only</em> approach (the decoder block is absent).</p>
+<div class="spacer" style="height: 0.2em;">
+
+</div>
+<p><strong>Input:</strong> sequence (e.g.&nbsp;of words → sentence) <br> <strong>Output:</strong> rich vector representations (contextual embeddings)</p>
+<p><span class="citation" data-cites="smith2024">Smith (<a href="#/references" role="doc-biblioref" onclick="">2024</a>)</span></p>
+</section>
+<section id="keyword-extraction-1" class="slide level2">
+<h2>Keyword extraction</h2>
+<div class="subtitle">
+<p><strong>Other keyword extraction tools</strong></p>
+</div>
+<ul>
+<li>Statistical-based tools (e.g.&nbsp;TF-IDF, RAKE, YAKE): based on frequency of occurrence (and textual clues)</li>
+<li>Graph-based tools (e.g.&nbsp;TEXTRANK): page-rank inspired approaches</li>
+<li>Text normalization through external knowledge (e.g.&nbsp;MAUI based on Wikipedia)</li>
+<li>Bayesian tools: in LDA words are selected based on occurrence or belonging to most prominent topics</li>
+</ul>
+<p><span class="citation" data-cites="nadim2023">Nadim et al. (<a href="#/references" role="doc-biblioref" onclick="">2023</a>)</span>; <span class="citation" data-cites="nomoto2022">Nomoto (<a href="#/references" role="doc-biblioref" onclick="">2022</a>)</span></p>
+</section>
+<section id="section-5" class="slide level2" data-background-image="images/illu_separati.jpg" data-background-size="contain">
+<h2></h2>
+
+<aside><div>
+<div class="right-align">
+<div class="text-box">
+<p><span class="citation" data-cites="liao2019">Liao (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span></p>
+</div>
+</div>
+</div></aside></section>
+<section id="motivating-example-1" class="slide level2 h2_nomargin">
+<h2>Motivating example</h2>
+<h3 id="part-1-the-problem-1"><em>Part 1: the problem</em></h3>
+<p>We want to conduct a scoping review on the effect of cognitive fatigue on test performance.<br>
+As a first step, we formulate a query for bibliographic databases. In order to do that, we want to obtain keywords that are actually representative of our study question. Our pipeline should be reproducible.</p>
+<p>We consider three options:</p>
+<ul>
+<li>using author-assigned keywords of a list of seed papers</li>
+<li>using LLMs to generate new keywords</li>
+<li>extracting additional keywords from abstracts</li>
+</ul>
+</section>
+<section id="section-6" class="slide level2" data-background-image="images/illu_rotonda.png" data-background-size="contain">
+<h2></h2>
+
+<aside><div>
+<div class="text-box">
+<p><span class="citation" data-cites="liao2019">Liao (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span></p>
+</div>
+</div></aside></section>
+<section id="motivating-example-2" class="slide level2 h2_nomargin">
+<h2>Motivating example</h2>
+<h3 id="part-2-what-we-did"><em>Part 2: what we did</em></h3>
+<p>In the end, we chose to explore <em>all</em> three options:</p>
+<ul>
+<li>we used author-assigned keywords</li>
+<li>we generated new keywords with LLMs (ChatGPT, Claude)</li>
+<li>we extracted additional keywords with KeyBERT</li>
+</ul>
+</section>
+<section id="keybert-and-the-embeddings" class="slide level2">
+<h2>KeyBERT and the embeddings</h2>
+<div class="subtitle">
+<p><strong>What is KeyBERT</strong></p>
+</div>
+<p>KeyBERT is a keyword extraction technique leveraging BERT embeddings to extract keywords/keyphrases from a document <span class="citation" data-cites="keybert2025">(<a href="#/references" role="doc-biblioref" onclick="">Grootendorst 2025a</a>)</span>.<br>
+BERT-based contextual embedding models (such as MiniLM) capture contextual relationships between words: each text word is used for refining the meaning of the other words, such that if “circuit” appears immediately after “short”, then the “short” embedding is moved closer to electrical concepts <span class="citation" data-cites="teitelbaum2025">(<a href="#/references" role="doc-biblioref" onclick="">Teitelbaum and Simchon 2025</a>)</span>.</p>
+<p>KeyBERT (and the BERT architecture, in general) has gathered supportive evidence regarding its effectiveness in keyword extraction tasks <span class="citation" data-cites="asar2025 nadim2023">(<a href="#/references" role="doc-biblioref" onclick="">Asar et al. 2025</a>; <a href="#/references" role="doc-biblioref" onclick="">Nadim et al. 2023</a>)</span>.</p>
+</section>
+<section id="keybert-and-the-embeddings-1" class="slide level2">
+<h2>KeyBERT and the embeddings</h2>
+<div class="subtitle">
+<p><strong>Why we chose KeyBERT</strong></p>
+</div>
+<ul>
+<li><strong>benchmark</strong> value: other tools exist with comparable or better performance <span class="citation" data-cites="giarelis2024">(<a href="#/references" role="doc-biblioref" onclick="">Giarelis and Karacapilidis 2024</a>)</span>, but KeyBERT benefits from widespread use across the literature</li>
+<li>compared to other KE tools <span class="citation" data-cites="nadim2023">(<a href="#/references" role="doc-biblioref" onclick="">Nadim et al. 2023</a>)</span>, it is integrated as a tool into <strong>open-source software</strong> (e.g.&nbsp;Python)</li>
+<li><strong>reproducible</strong> output (KeyBERT has encoder-only architecture)</li>
+</ul>
+</section>
+<section id="keybert-and-the-embeddings-2" class="slide level2">
+<h2>KeyBERT and the embeddings</h2>
+<div class="subtitle">
+<p><strong>What are embeddings</strong></p>
+</div>
+<p><em>Word</em> embeddings are numerical representations of words from text, derived using a distributional semantic model”.<br>
+Similar words are positioned close to each other in a multidimensional embedding space <span class="citation" data-cites="boselli2025">(<a href="#/references" role="doc-biblioref" onclick="">Boselli et al. 2025</a>)</span>.</p>
+<p>Word embeddings actually include statistical-based approaches like TF-IDF, too (<em>count-based</em>).<br>
+(Key)BERT, instead, belongs to the category of <em>predict-based</em> embeddings <span class="citation" data-cites="boselli2025">(<a href="#/references" role="doc-biblioref" onclick="">Boselli et al. 2025</a>)</span>.</p>
+</section>
+<section id="section-7" class="slide level2">
+<h2></h2>
+
+<img data-src="images/embeddings_cosine.png" class="r-stretch quarto-figure-center"><p class="caption">Source: <span class="citation" data-cites="teitelbaum2025">Teitelbaum and Simchon (<a href="#/references" role="doc-biblioref" onclick="">2025</a>)</span></p><div class="smaller">
+<p>The cosine similarity is convenient because it is always between -1 (collinear, opposite direction) and 1 (collinear, same direction) <span class="citation" data-cites="teitelbaum2025">(<a href="#/references" role="doc-biblioref" onclick="">Teitelbaum and Simchon 2025</a>)</span>.</p>
+</div>
+</section>
+<section id="section-8" class="slide level2">
+<h2></h2>
+
+<img data-src="images/keybert_architecture2.png" class="r-stretch quarto-figure-center"><p class="caption">Source: <span class="citation" data-cites="keybert2025-2">Grootendorst (<a href="#/references" role="doc-biblioref" onclick="">2025b</a>)</span></p></section>
+<section id="section-9" class="slide level2" data-background-image="images/illu_telefono.png" data-background-size="contain">
+<h2></h2>
+<p><br></p>
+<div style="font-size: 1.6em; font-weight: bold;">
+<p>Let’s exchange<br>
+some code!</p>
+</div>
+
+<aside><div>
+<div class="text-box">
+<p><span class="citation" data-cites="liao2019">Liao (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span></p>
+</div>
+</div></aside></section>
+<section id="keybert" class="slide level2">
+<h2>KeyBERT</h2>
+<div class="subtitle">
+<p><strong>Upload documents for keyword extraction</strong></p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="" aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="" aria-label="2"></a></span>
+<span id="cb1-3"><a href="" aria-label="3"></a>doc <span class="op">=</span> pd.read_csv(<span class="st">"data/documents.csv"</span>, sep<span class="op">=</span><span class="st">";"</span>)</span>
+<span id="cb1-4"><a href="" aria-label="4"></a>doc.dtypes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>record_id           int64
+authors               str
+year                int64
+title                 str
+journal_source        str
+DOI                   str
+abstract              str
+author_keywords       str
+indexed_keywords      str
+dtype: object</code></pre>
+</div>
+</div>
+</section>
+<section id="keybert-1" class="slide level2">
+<h2>KeyBERT</h2>
+<div class="subtitle">
+<p><strong>Prepare abstracts for keyword extraction</strong></p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="" aria-label="1"></a>doc[<span class="st">"abstract"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0    Person and situational determinants of cogniti...
+1    Changing the order of items between alternate ...
+2    This article examines the interdependency of t...
+3    Background: Item position effects have been a ...
+4    The quality of exams drives test-taking behavi...
+Name: abstract, dtype: str</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="" aria-label="1"></a>abstracts <span class="op">=</span> doc[<span class="st">"abstract"</span>].fillna(<span class="st">""</span>)  <span class="co">#just in case there are NAs</span></span>
+<span id="cb5-2"><a href="" aria-label="2"></a>abstracts <span class="op">=</span> doc[<span class="st">"abstract"</span>].tolist()  <span class="co">#KeyBERT requires list input</span></span>
+<span id="cb5-3"><a href="" aria-label="3"></a><span class="bu">type</span>(abstracts)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;class 'list'&gt;</code></pre>
+</div>
+</div>
+</section>
+<section id="keybert-2" class="slide level2">
+<h2>KeyBERT</h2>
+<div class="subtitle">
+<p><strong>KE with KeyBERT base-version</strong></p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="" aria-label="1"></a><span class="im">from</span> keybert <span class="im">import</span> KeyBERT</span>
+<span id="cb7-2"><a href="" aria-label="2"></a><span class="im">from</span> sentence_transformers <span class="im">import</span> SentenceTransformer</span>
+<span id="cb7-3"><a href="" aria-label="3"></a></span>
+<span id="cb7-4"><a href="" aria-label="4"></a>minilm <span class="op">=</span> KeyBERT(<span class="st">"all-MiniLM-L6-v2"</span>)  <span class="co">#suggested by KeyBERT author</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="" aria-label="1"></a>keywords1 <span class="op">=</span> minilm.extract_keywords(abstracts,</span>
+<span id="cb8-2"><a href="" aria-label="2"></a>    keyphrase_ngram_range<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">2</span>), stop_words<span class="op">=</span><span class="st">"english"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="" aria-label="1"></a><span class="bu">print</span>(pd.Series(keywords1))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0    [(cognitive fatigue, 0.6426), (subjective fati...
+1    [(item test, 0.6285), (achievement testing, 0....
+2    [(test taking, 0.556), (assessments item, 0.51...
+3    [(assessments changing, 0.4281), (test perform...
+4    [(randomized exams, 0.6266), (exams quality, 0...
+dtype: object</code></pre>
+</div>
+</div>
+</section>
+<section id="keybert-3" class="slide level2">
+<h2>KeyBERT</h2>
+<div class="subtitle">
+<p><strong>KE with KeyBERT CountVectorizer</strong></p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="" aria-label="1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> CountVectorizer</span>
+<span id="cb11-2"><a href="" aria-label="2"></a>cvectorizer <span class="op">=</span> CountVectorizer(</span>
+<span id="cb11-3"><a href="" aria-label="3"></a>  ngram_range<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">2</span>), stop_words<span class="op">=</span><span class="st">"english"</span>)</span>
+<span id="cb11-4"><a href="" aria-label="4"></a>  </span>
+<span id="cb11-5"><a href="" aria-label="5"></a>keywords2 <span class="op">=</span> minilm.extract_keywords(abstracts,</span>
+<span id="cb11-6"><a href="" aria-label="6"></a>  vectorizer <span class="op">=</span> cvectorizer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="" aria-label="1"></a><span class="bu">print</span>(pd.Series(keywords2))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0    [(cognitive fatigue, 0.6426), (subjective fati...
+1    [(item test, 0.6285), (achievement testing, 0....
+2    [(test taking, 0.556), (assessments item, 0.51...
+3    [(assessments changing, 0.4281), (test perform...
+4    [(randomized exams, 0.6266), (exams quality, 0...
+dtype: object</code></pre>
+</div>
+</div>
+</section>
+<section id="keybert-4" class="slide level2">
+<h2>KeyBERT</h2>
+<div class="subtitle">
+<p><strong>KE with KeyBERT KeyphraseVectorizer</strong></p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="" aria-label="1"></a><span class="im">import</span> spacy</span>
+<span id="cb14-2"><a href="" aria-label="2"></a><span class="im">from</span> keyphrase_vectorizers <span class="im">import</span> KeyphraseCountVectorizer</span>
+<span id="cb14-3"><a href="" aria-label="3"></a>spacy.load(<span class="st">'en_core_web_sm'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="" aria-label="1"></a>kvectorizer <span class="op">=</span> KeyphraseCountVectorizer(</span>
+<span id="cb15-2"><a href="" aria-label="2"></a>  spacy_pipeline<span class="op">=</span><span class="st">'en_core_web_sm'</span>, </span>
+<span id="cb15-3"><a href="" aria-label="3"></a>  pos_pattern<span class="op">=</span><span class="st">'&lt;ADJ.*&gt;*&lt;N.*&gt;+'</span>, </span>
+<span id="cb15-4"><a href="" aria-label="4"></a>  stop_words<span class="op">=</span><span class="st">"english"</span>)</span>
+<span id="cb15-5"><a href="" aria-label="5"></a>  </span>
+<span id="cb15-6"><a href="" aria-label="6"></a>keywords3 <span class="op">=</span> minilm.extract_keywords(abstracts, </span>
+<span id="cb15-7"><a href="" aria-label="7"></a>  vectorizer <span class="op">=</span> kvectorizer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="keybert-5" class="slide level2">
+<h2>KeyBERT</h2>
+<div class="subtitle">
+<p><strong>KE with KeyBERT KeyphraseVectorizer</strong></p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="" aria-label="1"></a><span class="bu">print</span>(pd.Series(keywords3))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0    [(ability test performance, 0.463), (fatigue, ...
+1    [(achievement testing, 0.5702), (item response...
+2    [(scale assessments, 0.4855), (assessment, 0.4...
+3    [(item response theory, 0.5327), (item positio...
+4    [(exams, 0.5568), (university exams, 0.5452), ...
+dtype: object</code></pre>
+</div>
+</div>
+</section>
+<section id="section-10" class="slide level2" data-background-image="images/illu_telefono.png" data-background-size="contain">
+<h2></h2>
+<p><br></p>
+<div style="font-size: 1.6em; font-weight: bold;">
+<p>Remember<br>
+our characters?</p>
+</div>
+
+<aside><div>
+<div class="text-box">
+<p><span class="citation" data-cites="liao2019">Liao (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span></p>
+</div>
+</div></aside></section>
+<section id="section-11" class="slide level2" data-background-image="images/illu_temporale.png" data-background-size="contain">
+<h2></h2>
+
+<aside><div>
+<div class="top-right">
+<div class="text-box">
+<p><span class="citation" data-cites="liao2019">Liao (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span></p>
+</div>
+</div>
+</div></aside></section>
+<section id="section-12" class="slide level2" data-background-image="images/illu_pioggia.png" data-background-size="contain">
+<h2></h2>
+
+<aside><div>
+<div class="right-align">
+<div class="text-box">
+<p><span class="citation" data-cites="liao2019">Liao (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span></p>
+</div>
+</div>
+</div></aside></section>
+<section id="materials" class="slide level2">
+<h2>Materials</h2>
+<p>Link to materials</p>
+</section>
+<section id="section-13" class="slide level2" data-background-image="images/illu_incertezza.jpg" data-background-size="contain" data-background-position="left">
+<h2></h2>
+<div class="column" style="width:55%;">
+
+</div><div class="column" style="width:45%;">
+<div class="spacer" style="height: 2em;">
+
+</div>
+<div class="center-align">
+<p>“Accept uncertainty.<br>
+Be thoughtful, open, and modest.<br>
+Remember ATOM.”</p>
+<p><span class="citation" data-cites="wasserstein2019">(<a href="#/references" role="doc-biblioref" onclick="">Wasserstein et al. 2019</a>)</span></p>
+</div>
+</div><aside><div>
+<div class="text-box">
+<p><span class="citation" data-cites="liao2019">Liao (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span></p>
+</div>
+</div></aside></section>
+<section id="references" class="slide level2 smaller scrollable">
+<h2>References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-asar2025" class="csl-entry" role="listitem">
+Asar, Mert Arda, Alper Mitincik, Sultan Turhan, and Günce Keziban Orman. 2025. <span>“Automated Keyword Generation for Academic Research Articles Using Large Language Models.”</span> <em>Procedia Computer Science</em> 270: 2215–24.
+</div>
+<div id="ref-boselli2025" class="csl-entry" role="listitem">
+Boselli, Roberto, Simone D’Amico, and Navid Nobani. 2025. <span>“eXplainable AI for Word Embeddings: A Survey.”</span> <em>Cognitive Computation</em> 17 (1): 19.
+</div>
+<div id="ref-giarelis2024" class="csl-entry" role="listitem">
+Giarelis, Nikolaos, and Nikos Karacapilidis. 2024. <span>“Deep Learning and Embeddings-Based Approaches for Keyphrase Extraction: A Literature Review.”</span> <em>Knowledge and Information Systems</em> 66 (11): 6493–526.
+</div>
+<div id="ref-keybert2025" class="csl-entry" role="listitem">
+Grootendorst, Maarten. 2025a. <span>“KeyBERT.”</span> <a href="https://maartengr.github.io/KeyBERT/index.html">https://maartengr.github.io/KeyBERT/index.html</a>.
+</div>
+<div id="ref-keybert2025-2" class="csl-entry" role="listitem">
+Grootendorst, Maarten. 2025b. <span>“KeyBERT.”</span> <a href="https://maartengr.github.io/KeyBERT/guides/quickstart.html">https://maartengr.github.io/KeyBERT/guides/quickstart.html</a>.
+</div>
+<div id="ref-kang2025" class="csl-entry" role="listitem">
+Kang, Byungha, and Youhyun Shin. 2025. <span>“Empirical Study of Zero-Shot Keyphrase Extraction with Large Language Models.”</span> <em>Proceedings of the 31st International Conference on Computational Linguistics</em>, 3670–86.
+</div>
+<div id="ref-liao2019" class="csl-entry" role="listitem">
+Liao, Jimmy. 2019. <em>Incontri Disincontri</em>. Translated by Silvia Torchio. Terre di mezzo.
+</div>
+<div id="ref-mansour2025" class="csl-entry" role="listitem">
+Mansour, Nacef Ben, Hamed Rahimi, and Motasem Alrahabi. 2025. <span>“How Well Do Large Language Models Extract Keywords? A Systematic Evaluation on Scientific Corpora.”</span> <em>Proceedings of the 1st Workshop on AI and Scientific Discovery: Directions and Opportunities</em>, 13–21.
+</div>
+<div id="ref-nadim2023" class="csl-entry" role="listitem">
+Nadim, Mohammad, David Akopian, and Adolfo Matamoros. 2023. <span>“A Comparative Assessment of Unsupervised Keyword Extraction Tools.”</span> <em>IEEE Access</em> 11: 144778–98.
+</div>
+<div id="ref-nomoto2022" class="csl-entry" role="listitem">
+Nomoto, Tadashi. 2022. <span>“Keyword Extraction: A Modern Perspective.”</span> <em>SN Computer Science</em> 4 (1): 92.
+</div>
+<div id="ref-smith2024" class="csl-entry" role="listitem">
+Smith, Bradney. 2024. <span>“A Complete Guide to BERT with Code.”</span> Towards Data Science, May 13. <a href="https://towardsdatascience.com">https://towardsdatascience.com</a>.
+</div>
+<div id="ref-teitelbaum2025" class="csl-entry" role="listitem">
+Teitelbaum, Louis, and Almog Simchon. 2025. <span>“Neural Text Embeddings in Psychological Research: A Guide with Examples in r.”</span> <em>Psychological Methods</em>.
+</div>
+<div id="ref-wasserstein2019" class="csl-entry" role="listitem">
+Wasserstein, Ronald L., Allen L. Schirm, and Nicole A. Lazar. 2019. <span>“Moving to a World Beyond <span>‘p &lt; 0.05’</span>.”</span> <em>The American Statistician</em> 73 (sup1): 1–19. <a href="https://doi.org/10.1080/00031305.2019.1583913">https://doi.org/10.1080/00031305.2019.1583913</a>.
+</div>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="keywords_handzone171226_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="keywords_handzone171226_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="keywords_handzone171226_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="keywords_handzone171226_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="keywords_handzone171226_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="keywords_handzone171226_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="keywords_handzone171226_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="keywords_handzone171226_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="keywords_handzone171226_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="keywords_handzone171226_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: false,
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+
+    <script>
+
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
+      // slide changes (different for each slide format).
+
+      (function () {
+
+        // dispatch for htmlwidgets
+
+        function fireSlideEnter() {
+
+          const event = window.document.createEvent("Event");
+
+          event.initEvent("slideenter", true, true);
+
+          window.document.dispatchEvent(event);
+
+        }
+
+    
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+
+          fireSlideEnter();
+
+    
+
+          // dispatch for shiny
+
+          if (window.jQuery) {
+
+            if (previousSlide) {
+
+              window.jQuery(previousSlide).trigger("hidden");
+
+            }
+
+            if (currentSlide) {
+
+              window.jQuery(currentSlide).trigger("shown");
+
+            }
+
+          }
+
+        }
+
+    
+
+        // hookup for slidy
+
+        if (window.w3c_slidy) {
+
+          window.w3c_slidy.add_observer(function (slide_num) {
+
+            // slide_num starts at position 1
+
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
+          });
+
+        }
+
+    
+
+      })();
+
+    </script>
+
+    
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
