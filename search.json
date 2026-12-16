@@ -12,5 +12,271 @@
     "title": "About me",
     "section": "",
     "text": "Early-career researcher | Psychologist | STEAM educator\nI am an early-career researcher at the University of Trento (Italy), investigating how cognitive fatigue shapes test performance. I enjoy exploring the intersection of data and art, currently experimenting with how to translate embeddings into multisensorial experiences.\nAlongside research, I work as a psychologist. Together with my colleague Tania Reato, I co-founded Psicologia illustrata, a collaborative project that brings together ideas, people and illustrations to promote well-being. In our practice, we use visual storytelling tools like picture books and data art to facilitate the expression of thoughts and emotions within group settings.\nOftentimes, I also enjoy stepping into the shoes of a STEAM educator, designing and facilitating workshops for children and adolescents, in collaboration with Megahub, a Fablab and Fabschool that uses technology as a democratic tool to promote community building initiatives."
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#program-of-this-handzone",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#program-of-this-handzone",
+    "title": "Keyword prediction through embeddings",
+    "section": "Program of this HandZone",
+    "text": "Program of this HandZone\n\n\nMotivating example. Part 1: the problem\nKeyword generation\n\nKeyword generation via LLMs\nPrompting–based approach for keyword generation\n\nKeyword extraction\n\nKeyword extraction via neural network tools\nOther keyword extraction tools\n\nMotivating example. Part 2: what we did\nIllustration of KeyBERT and the embeddings"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "But before starting…\nwhere is art?"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-1",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-1",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Incontri disincontri\n\nJimmy Liao\n\nEtà: Per tutte le età\nTraduzione: Silvia Torchio\nLei vive in un vecchio edificio in periferia. Ogni volta che esce di casa, gira a sinistra.\nLui vive in un vecchio edificio in periferia. Ogni volta che esce di casa, gira a destra.\nNon si incontrano mai.\nUn giorno le loro strade s’incrociano. Ma il destino è già pronto a scombinare le carte…"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#motivating-example",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#motivating-example",
+    "title": "Keyword prediction through embeddings",
+    "section": "Motivating example",
+    "text": "Motivating example\nPart 1: the problem\nWe want to conduct a scoping review on the effect of cognitive fatigue on test performance.\nAs a first step, we formulate a query for bibliographic databases. In order to do that, we want to obtain keywords that are actually representative of our study question. Our pipeline should be reproducible.\nWe consider three alternatives:\n\nusing author-assigned keywords of a list of seed papers\nusing LLMs to generate new keywords\nextracting additional keywords from abstracts"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-2",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-2",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Liao (2019)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-3",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-3",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Keywords\n\n\n\n\n\n\n\nTerminology science\n\n\n\n\n\n\n\nInformation retrieval\n\n\n\n\n\n\n\n\n\n\n\n\n\nNomoto (2022)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#author-assigned-keywords",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#author-assigned-keywords",
+    "title": "Keyword prediction through embeddings",
+    "section": "Author-assigned keywords",
+    "text": "Author-assigned keywords\n\nAuthor-assigned keywords are useful…\n\nSince they are chosen by field researchers, they are often highly relevant to the topic and therefore used as a reference to evaluate automatically extracted/generated keywords (see for example Nomoto 2022).\n\n\n\n\nHowever…\n\nThey can introduce subjective biases into the keyword selection process, leading to potential inconsistencies across publications. Unstandardized keyword assignment practices can contribute to inconsistencies in field terminology and paper retrieval (Asar et al. 2025)."
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation",
+    "title": "Keyword prediction through embeddings",
+    "section": "Keyword generation",
+    "text": "Keyword generation\n\nKeyword generation via LLMs\n\nCommercial (e.g. ChatGPT, Claude) and open-weight (e.g. LLama, Gemma) LLMs use a decoder-only approach (the encoder block is absent).\n\n\n\nInput: prompt\nOutput: responses generated by predicting the next most probable token one at a time (Next Token Prediction)\nSmith (2024)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation-1",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation-1",
+    "title": "Keyword prediction through embeddings",
+    "section": "Keyword generation",
+    "text": "Keyword generation\n\nPrompting-based approach\n\nWhen using LLMs, we shift from the evaluation of candidate keywords to the evaluation of prompt (Kang and Shin 2025).\n“LLMs trained on large-scale, diverse corpora exhibit better generalization and may function with minimal dependence on the full text, particularly when guided by well-structured prompts.” (Asar et al. 2025)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-4",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-4",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Source: Kang and Shin (2025)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation-2",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation-2",
+    "title": "Keyword prediction through embeddings",
+    "section": "Keyword generation",
+    "text": "Keyword generation\n\nSelecting words\n\nPrompts instructing the extraction of ‘keyphrase’ performed better than those instructing the extraction of ‘keyword’. \nHowever, with larger LLMs, using ‘keyword’ instead of ‘keyphrase’ may lead to a better performance, as ‘keyphrase’ might induce the generation of excessively long keyphrases (Kang and Shin 2025)."
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation-3",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation-3",
+    "title": "Keyword prediction through embeddings",
+    "section": "Keyword generation",
+    "text": "Keyword generation\n\nAssigning roles\n\n“Assigning the task related role ‘keyphrase extractor’ resulted in better performance overall, especially with the simplest form, You are a keyphrase extractor.” (Kang and Shin 2025)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation-4",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation-4",
+    "title": "Keyword prediction through embeddings",
+    "section": "Keyword generation",
+    "text": "Keyword generation\n\nLLMs are useful…\n\n\nthey have deep contextual awareness\nthey can process diverse texts\nthey consistently outperform alternative methods (Mansour et al. 2025)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation-5",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-generation-5",
+    "title": "Keyword prediction through embeddings",
+    "section": "Keyword generation",
+    "text": "Keyword generation\n\nHowever…\n\n\ntheir resource intensity needs to be considered (Mansour et al. 2025)\neven minor variations in input may produce inconsistencies in keyword outputs\nthey may inherit biases from training data (Asar et al. 2025)\ntheir internal functioning is not completely reproducible and eXplainable (Boselli et al. 2025; Teitelbaum and Simchon 2025)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-extraction",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-extraction",
+    "title": "Keyword prediction through embeddings",
+    "section": "Keyword extraction",
+    "text": "Keyword extraction\n\nKeyword extraction via neural network tools\n\nKeyword extraction tools based on neural network architectures (e.g. KeyBERT) use an encoder-only approach (the decoder block is absent).\n\n\n\nInput: sequence (e.g. of words → sentence)  Output: rich vector representations (contextual embeddings)\nSmith (2024)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-extraction-1",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keyword-extraction-1",
+    "title": "Keyword prediction through embeddings",
+    "section": "Keyword extraction",
+    "text": "Keyword extraction\n\nOther keyword extraction tools\n\n\nStatistical-based tools (e.g. TF-IDF, RAKE, YAKE): based on frequency of occurrence (and textual clues)\nGraph-based tools (e.g. TEXTRANK): page-rank inspired approaches\nText normalization through external knowledge (e.g. MAUI based on Wikipedia)\nBayesian tools: in LDA words are selected based on occurrence or belonging to most prominent topics\n\nNadim et al. (2023); Nomoto (2022)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-5",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-5",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Liao (2019)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#motivating-example-1",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#motivating-example-1",
+    "title": "Keyword prediction through embeddings",
+    "section": "Motivating example",
+    "text": "Motivating example\nPart 1: the problem\nWe want to conduct a scoping review on the effect of cognitive fatigue on test performance.\nAs a first step, we formulate a query for bibliographic databases. In order to do that, we want to obtain keywords that are actually representative of our study question. Our pipeline should be reproducible.\nWe consider three options:\n\nusing author-assigned keywords of a list of seed papers\nusing LLMs to generate new keywords\nextracting additional keywords from abstracts"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-6",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-6",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Liao (2019)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#motivating-example-2",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#motivating-example-2",
+    "title": "Keyword prediction through embeddings",
+    "section": "Motivating example",
+    "text": "Motivating example\nPart 2: what we did\nIn the end, we chose to explore all three options:\n\nwe used author-assigned keywords\nwe generated new keywords with LLMs (ChatGPT, Claude)\nwe extracted additional keywords with KeyBERT"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-and-the-embeddings",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-and-the-embeddings",
+    "title": "Keyword prediction through embeddings",
+    "section": "KeyBERT and the embeddings",
+    "text": "KeyBERT and the embeddings\n\nWhat is KeyBERT\n\nKeyBERT is a keyword extraction technique leveraging BERT embeddings to extract keywords/keyphrases from a document (Grootendorst 2025a).\nBERT-based contextual embedding models (such as MiniLM) capture contextual relationships between words: each text word is used for refining the meaning of the other words, such that if “circuit” appears immediately after “short”, then the “short” embedding is moved closer to electrical concepts (Teitelbaum and Simchon 2025).\nKeyBERT (and the BERT architecture, in general) has gathered supportive evidence regarding its effectiveness in keyword extraction tasks (Asar et al. 2025; Nadim et al. 2023)."
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-and-the-embeddings-1",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-and-the-embeddings-1",
+    "title": "Keyword prediction through embeddings",
+    "section": "KeyBERT and the embeddings",
+    "text": "KeyBERT and the embeddings\n\nWhy we chose KeyBERT\n\n\nbenchmark value: other tools exist with comparable or better performance (Giarelis and Karacapilidis 2024), but KeyBERT benefits from widespread use across the literature\ncompared to other KE tools (Nadim et al. 2023), it is integrated as a tool into open-source software (e.g. Python)\nreproducible output (KeyBERT has encoder-only architecture)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-and-the-embeddings-2",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-and-the-embeddings-2",
+    "title": "Keyword prediction through embeddings",
+    "section": "KeyBERT and the embeddings",
+    "text": "KeyBERT and the embeddings\n\nWhat are embeddings\n\nWord embeddings are numerical representations of words from text, derived using a distributional semantic model”.\nSimilar words are positioned close to each other in a multidimensional embedding space (Boselli et al. 2025).\nWord embeddings actually include statistical-based approaches like TF-IDF, too (count-based).\n(Key)BERT, instead, belongs to the category of predict-based embeddings (Boselli et al. 2025)."
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-7",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-7",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Source: Teitelbaum and Simchon (2025)\nThe cosine similarity is convenient because it is always between -1 (collinear, opposite direction) and 1 (collinear, same direction) (Teitelbaum and Simchon 2025)."
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-8",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-8",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Source: Grootendorst (2025b)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-9",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-9",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Let’s exchange\nsome code!\n\n\n\n\nLiao (2019)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert",
+    "title": "Keyword prediction through embeddings",
+    "section": "KeyBERT",
+    "text": "KeyBERT\n\nUpload documents for keyword extraction\n\n\nimport pandas as pd\n\ndoc = pd.read_csv(\"data/documents.csv\", sep=\";\")\ndoc.dtypes\n\nrecord_id           int64\nauthors               str\nyear                int64\ntitle                 str\njournal_source        str\nDOI                   str\nabstract              str\nauthor_keywords       str\nindexed_keywords      str\ndtype: object"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-1",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-1",
+    "title": "Keyword prediction through embeddings",
+    "section": "KeyBERT",
+    "text": "KeyBERT\n\nPrepare abstracts for keyword extraction\n\n\ndoc[\"abstract\"]\n\n0    Person and situational determinants of cogniti...\n1    Changing the order of items between alternate ...\n2    This article examines the interdependency of t...\n3    Background: Item position effects have been a ...\n4    The quality of exams drives test-taking behavi...\nName: abstract, dtype: str\n\nabstracts = doc[\"abstract\"].fillna(\"\")  #just in case there are NAs\nabstracts = doc[\"abstract\"].tolist()  #KeyBERT requires list input\ntype(abstracts)\n\n&lt;class 'list'&gt;"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-2",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-2",
+    "title": "Keyword prediction through embeddings",
+    "section": "KeyBERT",
+    "text": "KeyBERT\n\nKE with KeyBERT base-version\n\n\nfrom keybert import KeyBERT\nfrom sentence_transformers import SentenceTransformer\n\nminilm = KeyBERT(\"all-MiniLM-L6-v2\")  #suggested by KeyBERT author\nkeywords1 = minilm.extract_keywords(abstracts,\n    keyphrase_ngram_range=(1, 2), stop_words=\"english\")\n\n\nprint(pd.Series(keywords1))\n\n0    [(cognitive fatigue, 0.6426), (subjective fati...\n1    [(item test, 0.6285), (achievement testing, 0....\n2    [(test taking, 0.556), (assessments item, 0.51...\n3    [(assessments changing, 0.4281), (test perform...\n4    [(randomized exams, 0.6266), (exams quality, 0...\ndtype: object"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-3",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-3",
+    "title": "Keyword prediction through embeddings",
+    "section": "KeyBERT",
+    "text": "KeyBERT\n\nKE with KeyBERT CountVectorizer\n\n\nfrom sklearn.feature_extraction.text import CountVectorizer\ncvectorizer = CountVectorizer(\n  ngram_range=(1, 2), stop_words=\"english\")\n  \nkeywords2 = minilm.extract_keywords(abstracts,\n  vectorizer = cvectorizer)\n\n\nprint(pd.Series(keywords2))\n\n0    [(cognitive fatigue, 0.6426), (subjective fati...\n1    [(item test, 0.6285), (achievement testing, 0....\n2    [(test taking, 0.556), (assessments item, 0.51...\n3    [(assessments changing, 0.4281), (test perform...\n4    [(randomized exams, 0.6266), (exams quality, 0...\ndtype: object"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-4",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-4",
+    "title": "Keyword prediction through embeddings",
+    "section": "KeyBERT",
+    "text": "KeyBERT\n\nKE with KeyBERT KeyphraseVectorizer\n\n\nimport spacy\nfrom keyphrase_vectorizers import KeyphraseCountVectorizer\nspacy.load('en_core_web_sm')\nkvectorizer = KeyphraseCountVectorizer(\n  spacy_pipeline='en_core_web_sm', \n  pos_pattern='&lt;ADJ.*&gt;*&lt;N.*&gt;+', \n  stop_words=\"english\")\n  \nkeywords3 = minilm.extract_keywords(abstracts, \n  vectorizer = kvectorizer)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-5",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#keybert-5",
+    "title": "Keyword prediction through embeddings",
+    "section": "KeyBERT",
+    "text": "KeyBERT\n\nKE with KeyBERT KeyphraseVectorizer\n\n\nprint(pd.Series(keywords3))\n\n0    [(ability test performance, 0.463), (fatigue, ...\n1    [(achievement testing, 0.5702), (item response...\n2    [(scale assessments, 0.4855), (assessment, 0.4...\n3    [(item response theory, 0.5327), (item positio...\n4    [(exams, 0.5568), (university exams, 0.5452), ...\ndtype: object"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-10",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-10",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Remember\nour characters?\n\n\n\n\nLiao (2019)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-11",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-11",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Liao (2019)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-12",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-12",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "Liao (2019)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#materials",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#materials",
+    "title": "Keyword prediction through embeddings",
+    "section": "Materials",
+    "text": "Materials\nLink to materials"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-13",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#section-13",
+    "title": "Keyword prediction through embeddings",
+    "section": "",
+    "text": "“Accept uncertainty.\nBe thoughtful, open, and modest.\nRemember ATOM.”\n(Wasserstein et al. 2019)\n\n\n\nLiao (2019)"
+  },
+  {
+    "objectID": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#references",
+    "href": "research-docs/26-12-17_keywordprediction/keywords_handzone171226.html#references",
+    "title": "Keyword prediction through embeddings",
+    "section": "References",
+    "text": "References\n\n\nAsar, Mert Arda, Alper Mitincik, Sultan Turhan, and Günce Keziban Orman. 2025. “Automated Keyword Generation for Academic Research Articles Using Large Language Models.” Procedia Computer Science 270: 2215–24.\n\n\nBoselli, Roberto, Simone D’Amico, and Navid Nobani. 2025. “eXplainable AI for Word Embeddings: A Survey.” Cognitive Computation 17 (1): 19.\n\n\nGiarelis, Nikolaos, and Nikos Karacapilidis. 2024. “Deep Learning and Embeddings-Based Approaches for Keyphrase Extraction: A Literature Review.” Knowledge and Information Systems 66 (11): 6493–526.\n\n\nGrootendorst, Maarten. 2025a. “KeyBERT.” https://maartengr.github.io/KeyBERT/index.html.\n\n\nGrootendorst, Maarten. 2025b. “KeyBERT.” https://maartengr.github.io/KeyBERT/guides/quickstart.html.\n\n\nKang, Byungha, and Youhyun Shin. 2025. “Empirical Study of Zero-Shot Keyphrase Extraction with Large Language Models.” Proceedings of the 31st International Conference on Computational Linguistics, 3670–86.\n\n\nLiao, Jimmy. 2019. Incontri Disincontri. Translated by Silvia Torchio. Terre di mezzo.\n\n\nMansour, Nacef Ben, Hamed Rahimi, and Motasem Alrahabi. 2025. “How Well Do Large Language Models Extract Keywords? A Systematic Evaluation on Scientific Corpora.” Proceedings of the 1st Workshop on AI and Scientific Discovery: Directions and Opportunities, 13–21.\n\n\nNadim, Mohammad, David Akopian, and Adolfo Matamoros. 2023. “A Comparative Assessment of Unsupervised Keyword Extraction Tools.” IEEE Access 11: 144778–98.\n\n\nNomoto, Tadashi. 2022. “Keyword Extraction: A Modern Perspective.” SN Computer Science 4 (1): 92.\n\n\nSmith, Bradney. 2024. “A Complete Guide to BERT with Code.” Towards Data Science, May 13. https://towardsdatascience.com.\n\n\nTeitelbaum, Louis, and Almog Simchon. 2025. “Neural Text Embeddings in Psychological Research: A Guide with Examples in r.” Psychological Methods.\n\n\nWasserstein, Ronald L., Allen L. Schirm, and Nicole A. Lazar. 2019. “Moving to a World Beyond ‘p &lt; 0.05’.” The American Statistician 73 (sup1): 1–19. https://doi.org/10.1080/00031305.2019.1583913."
   }
 ]
